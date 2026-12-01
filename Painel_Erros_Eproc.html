@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasta digital eproc - erros em acompanhamento</title>
+<style>
+  /* Paleta inspirada no site da Defensoria Pública SP (tons verdes do tema do portal) */
+  :root{
+    --g900:#004d30; --g800:#00603a; --g700:#007a42; --g500:#009632; --g400:#26c25a;
+    --g100:#e3f1e8; --g50:#f2f8f4; --g200:#cbe5d4;
+    --ink:#17251e; --ink2:#4b5a52; --ink3:#5f6d65; --line:#e2e9e5; --bg:#f4f7f5; --card:#ffffff;
+    --hi:#a3402a; --hi-soft:#fbebe6; --md:#855600; --md-soft:#fcf1d8; --lo:#1d6b3f; --lo-soft:#e4f2e9;
+    --new:#5b3a96; --new-soft:#efe9f8;
+    --sh:0 1px 2px rgba(0,50,30,.05),0 4px 14px rgba(0,50,30,.06);
+    --sh2:0 2px 4px rgba(0,50,30,.06),0 10px 28px rgba(0,50,30,.10);
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{font-size:16.5px;scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--g400);outline-offset:2px}
+
+  /* Faixa verde do topo */
+  .band{background:linear-gradient(135deg,var(--g900) 0%,var(--g800) 60%,var(--g700) 100%);color:#fff;position:relative;overflow:hidden;padding-bottom:30px}
+  .band:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--g500),var(--g400))}
+  .band:before{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(38,194,90,.18),rgba(38,194,90,0) 70%)}
+  .hero{padding:44px 0 6px;text-align:center;position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#bfe6cc}
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--g400);box-shadow:0 0 0 4px rgba(38,194,90,.22)}
+  .hero h1{font-size:1.75rem;font-weight:650;margin:8px 0 0;letter-spacing:-.015em}
+  .hero .per{font-size:.88rem;color:#cfe8d8;margin-top:4px}
+  .search{max-width:760px;margin:22px auto 0;text-align:left;position:relative}
+  .sbox{position:relative}
+  .sbox input{width:100%;font-size:1.12rem;padding:17px 22px 17px 54px;border:2px solid transparent;border-radius:16px;outline:none;background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,30,18,.25);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+  .sbox input::placeholder{color:#7d8a83}
+  .sbox input:focus{border-color:var(--g400);box-shadow:0 0 0 5px rgba(38,194,90,.28),0 8px 24px rgba(0,30,18,.25)}
+  .sbox svg{position:absolute;left:20px;top:20px;width:21px;height:21px;stroke:var(--g700)}
+  .sug{display:flex;flex-wrap:wrap;gap:6px;margin:12px 2px 0;min-height:28px;align-items:center;font-size:.8rem;color:#cfe8d8}
+  .sug button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 12px;font-size:.85rem;color:#fff;transition:background .15s var(--ease),transform .15s var(--ease)}
+  .sug button:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+
+  /* Resultados da busca */
+  #res{max-width:760px;margin:-14px auto 0;position:relative;z-index:2}
+  .r{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--g200);border-radius:14px;padding:13px 16px;margin-top:8px;box-shadow:var(--sh);transition:transform .15s var(--ease),box-shadow .15s var(--ease),border-color .15s;animation:sobe .22s var(--ease) both}
+  .r:hover,.r.on{border-left-color:var(--g500);box-shadow:var(--sh2);transform:translateY(-1px)}
+  .r:first-child{border-left-color:var(--g700)}
+  .r .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .r .n{font-weight:600;flex:1 1 220px}
+  .r .f{font-size:.9rem;color:var(--ink2);margin-top:4px}
+  .r .p{font-size:.8rem;color:var(--ink3);margin-top:2px}
+  .best{font-size:.7rem;font-weight:700;color:var(--g700);text-transform:uppercase;letter-spacing:.07em}
+  .conf{font-size:.76rem;color:var(--g900);font-weight:600;background:var(--g50);border:1px solid var(--g200);padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+  mark{background:#d8f2df;color:var(--g900);border-radius:4px;padding:0 2px;font-weight:600}
+  .novo{margin-top:8px;color:var(--ink2);font-size:.95rem;text-align:center;background:#fff;border:1px dashed var(--g200);border-radius:14px;padding:16px;box-shadow:var(--sh);animation:sobe .22s var(--ease) both}
+  .novo .acts{margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  @keyframes sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* Botões e selos */
+  .btn{background:var(--g700);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;font-size:.9rem;box-shadow:0 1px 2px rgba(0,60,30,.15);transition:background .15s var(--ease),transform .15s var(--ease),box-shadow .15s}
+  .btn:hover{background:var(--g900);transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,60,30,.18)}
+  .btn.q{background:#fff;color:var(--g800);border:1px solid var(--g200);box-shadow:none}
+  .btn.q:hover{background:var(--g50);border-color:var(--g700)}
+  .btn.ok{background:var(--g900)}
+  .btn.sm{padding:6px 13px;font-size:.84rem}
+  .sel{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:#eef1ef;color:#4b5a52}
+  .s-ped{background:var(--g100);color:var(--g900)}
+  .s-res{background:var(--g700);color:#fff}
+  .s-new{background:var(--new-soft);color:var(--new)}
+  .p-alta{background:var(--hi-soft);color:var(--hi)}
+  .p-media{background:var(--md-soft);color:var(--md)}
+  .p-baixa{background:var(--lo-soft);color:var(--lo)}
+  .loc{font-size:.72rem;color:var(--new);font-weight:600}
+
+  /* Blocos */
+  h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--g800);font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--g500)}
+  .blk{margin-top:40px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--sh)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 15px;box-shadow:var(--sh);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+  .kpi:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .kpi .ic{width:34px;height:34px;border-radius:10px;background:var(--g50);border:1px solid var(--g100);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .kpi .ic svg{width:18px;height:18px;stroke:var(--g700)}
+  .kpi.warn .ic{background:var(--hi-soft);border-color:#f3d6cd}
+  .kpi.warn .ic svg{stroke:var(--hi)}
+  .kpi b{display:block;font-size:1.7rem;font-weight:700;line-height:1.1;color:var(--g900);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .kpi.warn b{color:var(--hi)}
+  .kpi span{display:block;font-size:.86rem;font-weight:600;margin-top:2px}
+  .kpi small{display:block;font-size:.77rem;color:var(--ink3);margin-top:2px}
+  .stack{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--g50)}
+  .stack i{display:block;height:100%;min-width:4px;border-right:2px solid #fff;transition:filter .15s}
+  .stack i:hover{filter:brightness(1.12)}
+  .rank{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;font-size:.85rem;color:var(--ink2)}
+  .rank div{display:flex;align-items:flex-start;gap:8px}
+  .rank em{width:11px;height:11px;border-radius:3px;flex:0 0 11px;margin-top:4px}
+  .rank b{font-weight:700;color:var(--g900);font-variant-numeric:tabular-nums}
+
+  /* Gestão */
+  .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .grp>span{font-size:.72rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-right:2px;font-weight:600}
+  .chip{background:#fff;border:1px solid var(--g200);border-radius:999px;padding:4px 12px;font-size:.84rem;color:var(--g900);transition:background .15s var(--ease),border-color .15s,color .15s}
+  .chip:hover{background:var(--g50);border-color:var(--g700)}
+  .chip.on{background:var(--g700);border-color:var(--g700);color:#fff}
+  .chip i{font-style:normal;margin-left:5px;font-size:.74rem;background:rgba(0,77,48,.08);padding:0 6px;border-radius:999px}
+  .chip.on i{background:rgba(255,255,255,.22)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;padding-top:12px;border-top:1px solid var(--line)}
+  .tools .r2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tools select{border:1px solid var(--g200);border-radius:8px;padding:5px 8px;background:#fff;font-size:.86rem}
+  .lst{border-top:1px solid var(--line)}
+  .it{border-bottom:1px solid var(--line);scroll-margin-top:20px;border-radius:12px;transition:background .3s var(--ease)}
+  .it:last-child{border-bottom:0}
+  .it.flash{background:var(--g100)}
+  .it.open{background:var(--g50)}
+  .row{display:grid;grid-template-columns:1fr 220px;gap:4px 18px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:15px 10px;border-radius:12px;transition:background .15s var(--ease)}
+  .row:hover{background:var(--g50)}
+  .row:hover .nm{color:var(--g700)}
+  .nm{font-weight:600;display:flex;align-items:center;gap:8px;transition:color .15s}
+  .nm:before{content:"";width:7px;height:7px;border-right:2px solid var(--g500);border-bottom:2px solid var(--g500);transform:rotate(-45deg);transition:transform .2s var(--ease);flex:0 0 7px}
+  .it.open .nm:before{transform:rotate(45deg)}
+  .it.open .nm{color:var(--g800)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center;padding-left:15px}
+  .ctn{font-size:.75rem;color:var(--ink3)}
+  .vol{font-size:.8rem;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+  .vol .tr{height:6px;background:var(--g100);border-radius:3px;margin-top:5px;overflow:hidden}
+  .vol .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--g700),var(--g500));border-radius:3px;min-width:3px}
+  .bd{display:none;padding:2px 10px 18px 25px}
+  .it.open .bd{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;animation:sobe .25s var(--ease) both}
+  .bd .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--g700);font-weight:700;margin-top:8px}
+  .bd p{margin:2px 0 0;color:var(--ink2);font-size:.95rem}
+  .mg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
+  .mg label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:700;margin:6px 0 3px}
+  .mg select,.mg textarea,.fm input,.fm select,.fm textarea{width:100%;border:1px solid #d3ddd7;border-radius:9px;padding:8px 10px;background:#fff;font-size:.92rem;transition:border-color .15s,box-shadow .15s}
+  .mg select:focus,.mg textarea:focus,.fm input:focus,.fm select:focus,.fm textarea:focus{outline:none;border-color:var(--g500);box-shadow:0 0 0 3px rgba(0,150,50,.15)}
+  .mg textarea{min-height:60px;resize:vertical}
+  .mg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .mg .when{font-size:.75rem;color:var(--ink3)}
+  .crit{font-size:.82rem;color:var(--ink3);margin-top:12px}
+  .crit summary{cursor:pointer;color:var(--g700);font-weight:600}
+  .fm{display:none;border:1px solid var(--g200);background:var(--g50);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .fm.show{display:block;animation:sobe .25s var(--ease) both}
+  .fm h3{margin:0 0 4px;font-size:1rem;color:var(--g900)}
+  .fm .g{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
+  .fm .full{grid-column:1 / -1}
+  .fm label{display:block;font-size:.78rem;color:var(--ink2);margin-bottom:3px;font-weight:600}
+  .fm .note{font-size:.78rem;color:var(--ink3)}
+  .fm .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .msg{font-size:.82rem;color:var(--g700);font-weight:600;min-height:1.2em;margin:4px 0}
+  .empty{text-align:center;padding:30px 10px;color:var(--ink3)}
+  .empty svg{width:46px;height:46px;stroke:var(--g500);opacity:.8}
+  .empty b{display:block;color:var(--ink2);margin-top:6px;font-weight:600}
+  .empty button{margin-top:10px}
+  .mais{margin:40px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 22px;box-shadow:var(--sh)}
+  .mais>summary{cursor:pointer;color:var(--g800);font-weight:600}
+  .mais h3{font-size:.95rem;margin:20px 0 4px;color:var(--g900)}
+  .mais ul,.mais ol{margin:4px 0;padding-left:20px;color:var(--ink2);font-size:.9rem}
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.88em}
+  .fonte{font-size:.8rem;color:var(--ink3);margin-top:20px}
+  .rodape{margin:28px 0 40px;text-align:center;font-size:.78rem;color:var(--ink3)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr);gap:10px}.row{grid-template-columns:1fr}.vol{text-align:left;padding-left:15px}.it.open .bd{grid-template-columns:1fr}.fm .g{grid-template-columns:1fr}.panel{padding:16px}}
+  @media (max-width:520px){html{font-size:15.5px}.hero{padding:30px 0 4px}.hero h1{font-size:1.35rem}.sbox input{font-size:1rem;padding:15px 16px 15px 48px}.sbox svg{left:17px;top:17px}.kpi{padding:13px 14px}.kpi b{font-size:1.4rem}.bd{padding-left:12px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow"><i></i>Painel de acompanhamento</div>
+      <h1>Pasta digital eproc - erros em acompanhamento</h1>
+      <div class="per" id="per"></div>
+    </div>
+    <div class="search">
+      <div class="sbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Achou um erro? Descreva com suas palavras ou cole o nº do processo" aria-label="Descreva o erro">
+      </div>
+      <div class="sug" id="sug"></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="res" aria-live="polite"></div>
+
+  <div class="blk">
+    <h2>Números do documento</h2>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div class="blk">
+    <h2>Peso de cada erro no total de documentos</h2>
+    <div class="panel"><div class="stack" id="stack"></div>
+    <div class="rank" id="rank"></div></div>
+  </div>
+
+  <div class="blk" id="gestao">
+    <h2>Gestão dos erros</h2>
+    <div class="panel">
+    <div class="bar" id="chips"></div>
+    <div class="tools">
+      <div class="r2">
+        <label class="ctn" for="ord">Ordenar por</label>
+        <select id="ord"><option value="prio">Prioridade</option><option value="vol">Volume</option></select>
+        <span class="ctn" id="cont"></span>
+      </div>
+      <div class="r2">
+        <button class="btn sm" id="bnovo">Registrar erro novo</button>
+        <button class="btn q sm" id="bexp">Exportar JSON</button>
+        <button class="btn q sm" id="bimp">Importar JSON</button>
+        <input type="file" id="fimp" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="fm" id="fm">
+      <h3>Registrar erro novo</h3>
+      <div class="note">Fica salvo só neste navegador; use Exportar JSON para compartilhar. Não inclua CPF, RG ou dados pessoais.</div>
+      <div class="g">
+        <div class="full"><label for="f-tit">Nome curto do erro</label><input id="f-tit" maxlength="120"></div>
+        <div class="full"><label for="f-desc">O que acontece</label><textarea id="f-desc" rows="2" maxlength="600"></textarea></div>
+        <div><label for="f-proc">Número do processo (opcional)</label><input id="f-proc" maxlength="40"></div>
+        <div><label for="f-st">Status do documento</label><select id="f-st"><option>PENDENTE</option><option>PROCESSANDO</option><option>Outro</option><option selected>Não sei</option></select></div>
+        <div class="full"><label for="f-obs">Observação (mensagem exata, horário, se abrir a pasta ou o Refazer resolveu)</label><textarea id="f-obs" rows="2" maxlength="600"></textarea></div>
+      </div>
+      <div class="acts"><button class="btn" id="f-salvar">Salvar</button><button class="btn q" id="f-cancel">Cancelar</button></div>
+    </div>
+    <div class="lst" id="lst"></div>
+    <details class="crit"><summary>Como a prioridade é calculada</summary>
+      <p id="crit"></p>
+    </details>
+    </div>
+  </div>
+
+  <details class="mais">
+    <summary>Mais informações</summary>
+    <div id="mais"></div>
+  </details>
+  <div class="rodape">Fonte: documento interno de 01/12/2026 · marcações de status são locais deste navegador</div>
+</div>
+
+<script>
+/* ===== DADOS: edite apenas este objeto quando o documento mudar ===== */
+const DADOS = {
+  fonte: "Pasta digital eproc - documentos parados em PENDENTE e PROCESSANDO (30/11 a 01/12)",
+  periodo: "30/11 00h01 a 01/12 06h00",
+  atualizado: "01/12/2026",
+  totais: { documentos: 2891, processos: 248, pendente: 2887, processando: 4, testados: 9 },
+  erros: [
+    { id: "E1", status: "Pedido à equipe", contorno: true, nome: "Processo gigante não baixa nada",
+      acontece: "Todos os documentos de um processo foram registrados de uma vez e nenhum foi baixado. Abrir a pasta não resolve.",
+      causa: "O documento é gravado como PENDENTE sem ir para a fila de download; neste processo nem abrir a pasta dispara o download.",
+      fazer: "Usar \"Atualizar o processo\" (Refazer). Resolveu 2.582 de 2.584 em cerca de 12 min.",
+      docs: 2584, processos: 1, pedidos: [1, 5],
+      termos: "gigante grande enorme milhares capa nada baixa pendente parado sem fila registrados de uma vez pasta nao abre nao carrega",
+      detalhes: ["PENDENTE sem data de fila; registrados em 30/11 às 18h47.", "2.276 documentos com a descrição \"CAPA\".", "A aba do navegador travou depois do Refazer; 2 documentos ficaram em PROCESSANDO."],
+      processosCitados: ["0008768-18.2014.8.26.0100"] },
+    { id: "E2", status: "Pedido à equipe", contorno: true, nome: "Documento novo do tribunal não baixa sozinho",
+      acontece: "Um documento novo, muitas vezes a própria peça da Defensoria, fica PENDENTE até alguém abrir a pasta.",
+      causa: "A atualização do processo registra o documento na hora, mas não o coloca na fila de download.",
+      fazer: "Abrir a pasta do processo. Baixa sozinho em cerca de 1 min.",
+      docs: 279, processos: 234, pedidos: [1],
+      termos: "documento novo recente tribunal manifestacao peticao peca protocolada defensoria atualizacao pendente parado nao baixa fila juntada",
+      detalhes: ["PENDENTE sem data de fila; horário no eproc e no hub diferem em segundos.", "Em 93% dos processos é um documento só, entre 9h e 22h.", "Abrir a pasta resolveu nos 2 casos testados."],
+      processosCitados: ["1065420-94.2021.8.26.0002", "4008322-93.2026.8.26.0271"] },
+    { id: "E3", status: "Pedido à equipe", contorno: true, nome: "Documentos antigos ficam pela metade",
+      acontece: "A pasta abre com parte OK e parte parada em PENDENTE ou PROCESSANDO.",
+      causa: "Registro sem fila somado à trava de 5 minutos depois do Refazer.",
+      fazer: "Usar o Refazer e, se sobrar algo, reabrir a pasta depois de uns 10 min.",
+      docs: 15, processos: 3, pedidos: [1, 4],
+      termos: "antigos metade parcial incompleta faltando parado pendente processando refazer reabrir duas etapas",
+      detalhes: ["Registrados em 30/11 e nunca mandados baixar.", "Teste: 5 OK, 78 PENDENTE e 44 PROCESSANDO; após Refazer 122 de 127; reabrindo 10 min depois, 127 de 127."],
+      processosCitados: ["1012386-36.2023.8.26.0003"] },
+    { id: "E4", status: "Só observado", contorno: true, nome: "Entrou na fila, mas não começou a baixar",
+      acontece: "O documento entrou na fila de download e não iniciou.",
+      causa: "Não informada no documento.",
+      fazer: "Abrir a pasta. No caso testado, abriu tudo OK.",
+      docs: 9, processos: 7, pedidos: [],
+      termos: "fila nao comecou nao iniciou parado pendente sem acesso",
+      detalhes: ["Sem diagnóstico nem pedido específico no documento.", "Inclui casos já conhecidos, um deles com documentos sem acesso."],
+      processosCitados: ["1048338-13.2022.8.26.0100", "4000012-75.2017.8.26.0704", "1000948-78.2021.8.26.0004"] },
+    { id: "E5", status: "Pedido à equipe", contorno: false, nome: "Vídeo preso em PROCESSANDO",
+      acontece: "Um vídeo começa a baixar e nunca termina; fica em PROCESSANDO sem prazo.",
+      causa: "O download de vídeo não conclui, e a rotina da fila só pega PENDENTE e FILA, então ele nunca volta sozinho.",
+      fazer: "Sem contorno por enquanto. O Refazer não resolve.",
+      docs: 4, processos: 4, pedidos: [2, 3],
+      termos: "video mp4 midia gravacao audiencia processando carregando eterno preso nao termina nao carrega nao abre",
+      detalhes: ["Início do processamento em 30/11, entre 12h53 e 15h58.", "Refazer testado em 2 casos, sem sucesso."],
+      processosCitados: ["1017938-33.2024.8.26.0007", "1031414-61.2021.8.26.0002", "1502939-58.2023.8.26.0005", "1124284-30.2018.8.26.0100"] },
+    { id: "E6", status: "Pedido à equipe", contorno: true, nome: "Sobra documento pendente depois do Refazer",
+      acontece: "Depois do Refazer, alguns documentos continuam PENDENTE.",
+      causa: "Trava de 5 minutos no código: o que sobra só entra na fila numa reabertura posterior.",
+      fazer: "Reabrir a pasta depois de 5 min.",
+      docs: null, processos: null, pedidos: [4],
+      termos: "refazer atualizar botao sobra sobrou continua pendente parado trava 5 minutos reabrir",
+      detalhes: ["Visto no teste dos documentos antigos: 5 PENDENTE parados por mais de 2 min, completos 10 min depois."],
+      processosCitados: ["1012386-36.2023.8.26.0003"] },
+    { id: "E7", status: "Só observado", contorno: false, nome: "Pasta muito grande trava o navegador",
+      acontece: "Em pasta com milhares de documentos, a aba para de responder depois do Refazer.",
+      causa: "Tamanho da pasta (2.584 documentos no caso observado).",
+      fazer: "Sem orientação no documento. No caso visto, a pasta foi reaberta 12 min depois.",
+      docs: null, processos: null, pedidos: [],
+      termos: "navegador aba trava travou congelou lento nao responde pasta grande milhares chrome edge",
+      detalhes: ["Visto no processo gigante, depois do Refazer."],
+      processosCitados: ["0008768-18.2014.8.26.0100"] }
+  ],
+  pedidos: [
+    "Enfileirar o download de todo documento novo encontrado na atualização do processo.",
+    "Verificar por que o download de vídeo não conclui e definir um destino para ele.",
+    "Dar prazo máximo ao PROCESSANDO, devolvendo à fila ou marcando erro.",
+    "Rever a trava de 5 minutos que deixa pendentes depois do Refazer.",
+    "Entender o que registrou os 2.584 documentos do processo gigante sem enfileirar, e por que 2.276 aparecem como \"CAPA\"."
+  ],
+  tempo: [
+    "30/11, 9h a 22h: documentos novos registrados sem ir para a fila.",
+    "30/11, 12h53 a 15h58: começa o processamento dos 4 vídeos presos.",
+    "30/11, 18h47: 2.584 documentos do processo gigante registrados, todos PENDENTE.",
+    "01/12, cerca de 9h: leitura do banco e testes em 9 processos."
+  ],
+  limites: [
+    "SEEU fora desta análise (na mesma leitura: 3.029 em PROCESSANDO e 40 em PENDENTE).",
+    "Total de 248 processos, mas a soma por erro dá 249; provavelmente um processo está em dois padrões.",
+    "Fotografia do banco às 9h de 01/12, com amostra pequena (9 processos testados).",
+    "Status \"Resolvido\", observações e erros novos são marcações locais deste navegador, não vêm do documento."
+  ],
+  sugestoes: ["vídeo não carrega", "pasta não abre", "ficou pendente depois do Refazer", "aba travou", "documento novo não baixou", "pasta pela metade", "entrou na fila e não baixou"]
+};
+/* ===== fim dos dados ===== */
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => n == null ? "" : Number(n).toLocaleString("pt-BR");
+const pct = (n, d, c = 1) => (n / d * 100).toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }) + "%";
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const T = DADOS.totais;
+
+/* ===== Estado local (localStorage) ===== */
+const CHAVE = "painel-erros-eproc-v3";
+let ESTADO = { v: 1, erros: {}, novos: [] };
+try { const s = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (s && typeof s === "object") ESTADO = sanear(s); } catch (e) { /* sem estado salvo */ }
+function sanear(s) {
+  const out = { v: 1, erros: {}, novos: [] };
+  const txt = (x, n) => String(x == null ? "" : x).slice(0, n);
+  const okSt = ["Pedido à equipe", "Só observado", "Resolvido", "Novo, não mapeado"];
+  if (s.erros && typeof s.erros === "object") for (const k of Object.keys(s.erros)) {
+    if (!DADOS.erros.find((e) => e.id === k)) continue;
+    const o = s.erros[k] || {};
+    out.erros[k] = { status: okSt.includes(o.status) ? o.status : undefined, obs: txt(o.obs, 1000), em: txt(o.em, 40) };
+  }
+  if (Array.isArray(s.novos)) s.novos.slice(0, 200).forEach((n, i) => {
+    if (!n || !n.titulo) return;
+    out.novos.push({ id: /^N\d+$/.test(n.id) ? n.id : "N" + (i + 1), titulo: txt(n.titulo, 120), desc: txt(n.desc, 600), proc: txt(n.proc, 40),
+      stDoc: txt(n.stDoc, 20), obs: txt(n.obs, 1000), status: okSt.includes(n.status) ? n.status : "Novo, não mapeado", em: txt(n.em, 40) });
+  });
+  return out;
+}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(ESTADO)); } catch (e) { aviso("Não foi possível salvar neste navegador."); } }
+const agora = () => new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function aviso(t) { $("#msg").textContent = t; clearTimeout(aviso.t); aviso.t = setTimeout(() => { $("#msg").textContent = ""; }, 3500); }
+
+/* ===== Itens: erros do documento + erros novos registrados ===== */
+const RANK_P = { "Alta": 0, "Média": 1, "Baixa": 2, "A definir": 3 };
+function prioridade(e) {
+  if (e.novo) return "A definir";
+  const share = e.docs ? e.docs / T.documentos : 0;
+  if (!e.contorno || share >= 0.5) return "Alta";
+  if (share >= 0.05 || (e.processos || 0) >= 50) return "Média";
+  return "Baixa";
+}
+function itens() {
+  const base = DADOS.erros.map((e) => {
+    const o = ESTADO.erros[e.id] || {};
+    const status = o.status || e.status;
+    return Object.assign({}, e, { statusOrig: e.status, statusAtual: status, obs: o.obs || "", em: o.em || "", local: !!(o.status && o.status !== e.status) || !!o.obs });
+  });
+  const novos = ESTADO.novos.map((n) => ({ id: n.id, novo: true, nome: n.titulo, acontece: n.desc || "Não descrito.", causa: "", fazer: "A definir.",
+    contorno: null, docs: null, processos: null, pedidos: [], termos: n.stDoc + " " + (n.obs || ""), detalhes: [n.obs || ""], processosCitados: n.proc ? [n.proc] : [],
+    statusOrig: "Novo, não mapeado", statusAtual: n.status, obs: n.obs, em: n.em, local: true, stDoc: n.stDoc }));
+  return base.concat(novos).map((e) => Object.assign(e, { prio: prioridade(e) }));
+}
+
+/* ===== Busca ===== */
+const SINONIMOS = [
+  ["trav", "trava", "travou", "travado", "travada", "travando", "travar", "congelou", "congela", "congelado", "congelada", "lento", "lenta", "lentidao", "demora", "demorando", "bugou", "bug", "crash", "caiu", "responde", "responder"],
+  ["video", "videos", "mp4", "midia", "midias", "gravacao", "gravacoes", "audiencia", "filme", "avi", "mov", "audiovisual"],
+  ["pendente", "pendentes", "parado", "parada", "parados", "paradas", "aguardando", "empacado", "pendencia", "pendurado", "continua", "sobra", "sobrou", "sobraram"],
+  ["naobaixa", "baixar", "baixa", "baixou", "baixando", "download", "downloads", "carregar", "carrega", "carregou", "carregando", "abre", "abrir", "abriu", "aparece", "apareceu", "mostra", "visualizar", "visualiza", "iniciou", "inicia", "comecou"],
+  ["refazer", "refaz", "refiz", "refeito", "atualizar", "atualizei", "atualizou", "reprocessar", "reprocessa", "reprocessei", "botao"],
+  ["processando", "processamento", "rodando", "eterno", "infinito", "girando", "termina", "terminou", "conclui", "concluiu"],
+  ["fila", "enfileirar", "enfileirado", "enfileirou"],
+  ["novo", "nova", "novos", "novas", "recente", "peticao", "manifestacao", "protocolo", "protocolada", "protocolei", "peca", "juntada", "juntei"],
+  ["grande", "gigante", "enorme", "milhares", "muitos", "muitas", "pesada", "pesado", "volumoso"],
+  ["navegador", "aba", "chrome", "edge", "browser", "firefox", "tela", "janela"],
+  ["metade", "parcial", "parcialmente", "incompleta", "incompleto", "faltando", "falta", "faltam", "faltou"],
+  ["antigo", "antigos", "antiga", "antigas", "velho", "velhos"]
+];
+const CANON = {};
+SINONIMOS.forEach((g) => g.forEach((w) => { CANON[w] = g[0]; }));
+const PARADAS = new Set(("a o e ou de do da dos das em no na nos nas um uma uns umas que com para pra pro por pelo pela se ao aos à as os meu minha meus minhas ele ela eles " +
+  "isso esse essa esta este estes essas aquilo ta tá foi ficou ficam fica fiquei fiz estava estao esta tem tinha ja ainda hoje agora aqui ali quando como porque pq " +
+  "muito pouco mais menos sempre nunca so apenas tambem eproc sistema erro erros problema problemas aconteceu acontece deu dando vez nao n nem sim mas me eu voce " +
+  "depois antes vou vai ver olha tipo coisa algum alguma alguns todo toda todos todas dele dela la lo isto").split(" "));
+const FRASES = [[/\bnao (abre|abriu|carrega|carregou|baixa|baixou|aparece|apareceu|mostra|inicia|iniciou|comecou|comeca)\b/g, " naobaixa "],
+  [/\bnao (responde|respondeu)\b/g, " trav "], [/\bnao (termina|terminou|conclui|concluiu|finaliza)\b/g, " processando "],
+  [/\bpela metade\b/g, " metade "], [/\bde uma vez\b/g, " "]];
+function tokens(s) {
+  let n = " " + norm(s) + " ";
+  for (const [re, rep] of FRASES) n = n.replace(re, rep);
+  return n.split(/[^a-z0-9]+/).filter(Boolean);
+}
+function dist(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 9;
+  const d = [];
+  for (let i = 0; i <= m; i++) d[i] = [i];
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+const tol = (t) => t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+function casa(t, w, ultimo) {
+  if (w === t) return 1;
+  const ct = CANON[t] || t, cw = CANON[w] || w;
+  if (ct === cw) return 0.9;
+  if (t.length >= 2 && w.startsWith(t) && (ultimo || t.length >= 4)) return 0.8;
+  if (ultimo && t.length >= 3 && CANON[w] && SINONIMOS.find((g) => g[0] === CANON[w]).some((s) => s.startsWith(t))) return 0.7;
+  const k = tol(t);
+  if (k && dist(t, w) <= k) return 0.65;
+  if (k && CANON[w] === undefined) { /* tenta o termo canônico da busca com erro de digitação */ }
+  if (t.length >= 5 && w.length > t.length && dist(t, w.slice(0, t.length)) <= 1 && ultimo) return 0.55;
+  return 0;
+}
+const PESOS = [["nome", 4], ["acontece", 3], ["termos", 2.6], ["causa", 2], ["fazer", 1.4], ["detalhes", 1]];
+function indexar(lista) {
+  return lista.map((e) => ({ e, campos: PESOS.map(([c, p]) => ({ p, ws: [...new Set(tokens(Array.isArray(e[c]) ? e[c].join(" ") : e[c]))] })),
+    procs: e.processosCitados.map((x) => ({ x, d: x.replace(/\D/g, "") })) }));
+}
+function buscar(q, lista) {
+  const idx = indexar(lista);
+  const dig = q.replace(/\D/g, "");
+  const soNumero = dig.length >= 4 && /^[\d.\-\s/]+$/.test(q.trim());
+  const qt = tokens(q).filter((t) => !PARADAS.has(t) && !/^\d+$/.test(t) && t.length >= 2);
+  const res = [];
+  /* força de cada termo em cada item */
+  const forca = idx.map((it) => qt.map((t, i) => {
+    let best = 0;
+    for (const c of it.campos) for (const w of c.ws) { const s = casa(t, w, i === qt.length - 1); if (s) best = Math.max(best, s * c.p / 4); }
+    return best;
+  }));
+  const N = idx.length;
+  const idf = qt.map((t, j) => { const df = forca.filter((f) => f[j] > 0.3).length; return Math.log((N + 1) / (df + 0.5)) + 0.2; });
+  const somaIdf = idf.reduce((a, b) => a + b, 0);
+  idx.forEach((it, k) => {
+    let conf = 0, proc = null;
+    if (qt.length && !soNumero) conf = forca[k].reduce((a, f, j) => a + f * idf[j], 0) / somaIdf;
+    if (dig.length >= 4) {
+      const h = it.procs.find((p) => p.d.includes(dig));
+      if (h) { proc = h.x; conf = Math.max(conf, Math.min(1, 0.55 + dig.length * 0.03)); }
+    }
+    if (conf >= 0.3) res.push({ e: it.e, conf, proc });
+  });
+  res.sort((a, b) => b.conf - a.conf);
+  if (!res.length) return res;
+  return res.filter((r) => r.conf >= res[0].conf * 0.5).slice(0, 3);
+}
+function destacar(txt, q) {
+  const qt = tokens(q).filter((t) => !PARADAS.has(t) && !/^\d+$/.test(t) && t.length >= 2);
+  if (!qt.length) return esc(txt);
+  return String(txt).split(/([A-Za-zÀ-ÿ0-9]+)/).map((p) => {
+    if (!/[A-Za-zÀ-ÿ0-9]/.test(p)) return esc(p);
+    const w = norm(p);
+    return qt.some((t, i) => casa(t, w, i === qt.length - 1) >= 0.65) ? `<mark>${esc(p)}</mark>` : esc(p);
+  }).join("");
+}
+
+/* autocompletar: frases sugeridas e palavras do vocabulário */
+function vocabulario() {
+  const freq = new Map();
+  itens().forEach((e) => [e.nome, e.acontece, e.termos].join(" ").split(/[^A-Za-zÀ-ÿ0-9]+/).forEach((w) => {
+    if (w.length < 4) return; const n = norm(w); if (PARADAS.has(n)) return;
+    const cur = freq.get(n) || { w: w.toLowerCase(), c: 0 }; cur.c++; if (/[À-ÿ]/.test(w)) cur.w = w.toLowerCase(); freq.set(n, cur);
+  }));
+  return freq;
+}
+function sugerir(q) {
+  const nq = norm(q).trim();
+  if (nq.length < 2) return DADOS.sugestoes.slice(0, 4).map((s) => ({ t: s, full: true }));
+  const frases = DADOS.sugestoes.filter((s) => { const ns = norm(s); return ns.startsWith(nq) || (nq.length >= 3 && ns.includes(nq)); }).map((s) => ({ t: s, full: true }));
+  const partes = q.split(/\s+/); const ult = norm(partes[partes.length - 1]);
+  let pal = [];
+  if (ult.length >= 2 && !/^\d+$/.test(ult)) {
+    pal = [...vocabulario().entries()].filter(([n]) => n.startsWith(ult) && n !== ult).sort((a, b) => b[1].c - a[1].c).slice(0, 4).map(([, v]) => ({ t: v.w, full: false }));
+  }
+  return frases.slice(0, 3).concat(pal).slice(0, 5);
+}
+
+/* ===== Render da busca ===== */
+let atual = [], ativo = -1, timer = null, sugs = [];
+function renderBusca() {
+  const q = $("#q").value; const box = $("#res");
+  ativo = -1;
+  sugs = sugerir(q);
+  $("#sug").innerHTML = (sugs.length ? `<span>${q.trim().length < 2 ? "Experimente:" : "Sugestões:"}</span>` : "") +
+    sugs.map((s, i) => `<button data-s="${i}" type="button">${esc(s.t)}</button>`).join("") + (sugs.length && q.trim().length >= 2 ? `<span>Tab completa</span>` : "");
+  if (q.trim().length < 2) { box.innerHTML = ""; atual = []; return; }
+  const digs = q.replace(/\D/g, "");
+  if (/^[\d.\-\s/]+$/.test(q.trim()) && digs.length < 4) { atual = []; box.innerHTML = `<div class="novo">Continue digitando o número do processo...</div>`; return; }
+  atual = buscar(q, itens());
+  if (!atual.length) {
+    box.innerHTML = `<div class="novo" data-estado="novo">Parece um erro novo: nada parecido entre os ${itens().length} erros da lista.
+      <div class="acts"><button class="btn sm" id="regnovo" type="button">Registrar como novo</button></div></div>`;
+    return;
+  }
+  box.innerHTML = atual.map((r, i) => `<button class="r" data-id="${r.e.id}" type="button">
+      <div class="h">${i === 0 ? `<span class="best">Melhor correspondência</span>` : ""}</div>
+      <div class="h"><span class="n">${destacar(r.e.nome, q)}</span>${seloSt(r.e.statusAtual)}${r.e.novo ? "" : seloP(r.e.prio)}<span class="conf">${Math.round(r.conf * 100)}% de confiança</span></div>
+      <div class="f">O que fazer: ${destacar(r.e.fazer, q)}</div>
+      ${r.proc ? `<div class="p">Processo citado: <span class="mono">${esc(r.proc)}</span></div>` : ""}
+    </button>`).join("");
+}
+function marcar() { document.querySelectorAll("#res .r").forEach((b, i) => b.classList.toggle("on", i === ativo)); }
+function aplicarSug(i) {
+  const s = sugs[i]; if (!s) return;
+  if (s.full) $("#q").value = s.t;
+  else { const p = $("#q").value.split(/(\s+)/); p[p.length - 1] = s.t; $("#q").value = p.join(""); }
+  $("#q").focus(); renderBusca();
+}
+
+/* ===== Gestão ===== */
+let filtro = { st: "todos", pr: "todos", ct: "todos" }, ordem = "prio";
+const abertos = new Set();
+const ST_CLS = { "Pedido à equipe": "s-ped", "Só observado": "", "Resolvido": "s-res", "Novo, não mapeado": "s-new" };
+const seloSt = (s) => `<span class="sel ${ST_CLS[s] || ""}">${esc(s)}</span>`;
+const seloP = (p) => `<span class="sel ${p === "Alta" ? "p-alta" : p === "Média" ? "p-media" : "p-baixa"}">Prioridade ${p.toLowerCase()}</span>`;
+const ctTxt = (e) => e.contorno === true ? "com contorno" : e.contorno === false ? "sem contorno" : "contorno a definir";
+
+function renderKpis() {
+  const lista = itens();
+  const comC = DADOS.erros.filter((e) => e.contorno && e.docs).reduce((a, e) => a + e.docs, 0);
+  const semC = DADOS.erros.filter((e) => !e.contorno && e.docs).reduce((a, e) => a + e.docs, 0);
+  const maior = DADOS.erros.reduce((a, e) => (e.docs || 0) > (a.docs || 0) ? e : a);
+  const resolv = lista.filter((e) => e.statusAtual === "Resolvido").length;
+  const novos = lista.filter((e) => e.novo).length;
+  const k = [
+    [fmt(T.documentos), "documentos parados", `em ${fmt(T.processos)} processos`],
+    [`${fmt(T.pendente)} / ${fmt(T.processando)}`, "PENDENTE / PROCESSANDO", `${pct(T.pendente, T.documentos)} PENDENTE`],
+    [fmt(T.processos), "processos afetados", `${T.testados} testados na manhã de 01/12`],
+    [DADOS.erros.length, "erros mapeados", `${resolv} resolvido${resolv === 1 ? "" : "s"} · ${novos} novo${novos === 1 ? "" : "s"} registrado${novos === 1 ? "" : "s"}`],
+    [pct(comC, T.documentos), "dos docs com contorno", "abrir a pasta ou Refazer (inclui parcial)"],
+    [pct(semC, T.documentos), "dos docs sem contorno", `${fmt(semC)} vídeos em PROCESSANDO`],
+    [DADOS.pedidos.length, "pedidos à equipe", "aguardando retorno"],
+    [pct(maior.docs, T.documentos), "no maior erro", `${fmt(maior.docs)} docs em ${fmt(maior.processos)} processo`]
+  ];
+  const IC = ['<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', '<path d="M4 7h16v12H4z"/><path d="M4 7l2-3h12l2 3"/>', '<path d="M12 3l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h0"/>', '<path d="M5 12l4 4 10-10"/>', '<circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/>', '<path d="M4 5h16v11H8l-4 4z"/>', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'];
+  $("#kpis").innerHTML = k.map((x, i) => `<div class="kpi${i === 5 ? " warn" : ""}" data-k="${i}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[i]}</svg></div><b>${x[0]}</b><span>${x[1]}</span><small>${esc(x[2])}</small></div>`).join("");
+}
+const CORES = ["#004d30", "#009632", "#26c25a", "#7fd39b", "#bfe8cc"];
+function renderPeso() {
+  const v = DADOS.erros.filter((e) => e.docs).sort((a, b) => b.docs - a.docs);
+  $("#stack").innerHTML = v.map((e, i) => `<i title="${esc(e.nome)}: ${pct(e.docs, T.documentos)}" style="width:${e.docs / T.documentos * 100}%;background:${CORES[i] || CORES[4]}"></i>`).join("");
+  $("#rank").innerHTML = v.map((e, i) => `<div><em style="background:${CORES[i] || CORES[4]}"></em><span><b>${pct(e.docs, T.documentos)}</b> ${esc(e.nome)}</span></div>`).join("");
+}
+function passa(e, f) {
+  return (f.st === "todos" || e.statusAtual === f.st) && (f.pr === "todos" || e.prio === f.pr) &&
+    (f.ct === "todos" || (f.ct === "sim" ? e.contorno === true : e.contorno === false));
+}
+function renderChips(lista) {
+  const grupo = (key, titulo, opts) => `<div class="grp"><span>${titulo}</span>` + opts.map(([v, l]) => {
+    const f = Object.assign({}, filtro, { [key]: v }); const n = lista.filter((e) => passa(e, f)).length;
+    return `<button class="chip ${filtro[key] === v ? "on" : ""}" data-f="${key}" data-v="${esc(v)}" type="button">${l}<i>${n}</i></button>`;
+  }).join("") + `</div>`;
+  const st = [["todos", "Todos"], ["Pedido à equipe", "Pedido à equipe"], ["Só observado", "Só observado"], ["Resolvido", "Resolvido"]];
+  if (lista.some((e) => e.statusAtual === "Novo, não mapeado")) st.push(["Novo, não mapeado", "Novos"]);
+  const pr = [["todos", "Todas"], ["Alta", "Alta"], ["Média", "Média"], ["Baixa", "Baixa"]];
+  if (lista.some((e) => e.prio === "A definir")) pr.push(["A definir", "A definir"]);
+  $("#chips").innerHTML = grupo("st", "Status", st) + grupo("pr", "Prioridade", pr) + grupo("ct", "Contorno", [["todos", "Todos"], ["sim", "Com"], ["nao", "Sem"]]);
+}
+function renderLista() {
+  const lista = itens();
+  renderChips(lista); renderKpis();
+  let v = lista.filter((e) => passa(e, filtro));
+  const vol = (e) => e.docs == null ? -1 : e.docs;
+  v.sort((a, b) => ordem === "vol" ? vol(b) - vol(a) || RANK_P[a.prio] - RANK_P[b.prio] : RANK_P[a.prio] - RANK_P[b.prio] || vol(b) - vol(a));
+  $("#cont").textContent = `${v.length} de ${lista.length} itens`;
+  const maxD = Math.max(...DADOS.erros.map((e) => e.docs || 0));
+  if (!v.length) { $("#lst").innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11h5"/></svg><b>Nenhum erro com esses filtros</b><div>Tente outra combinação ou limpe os filtros.</div><button class="btn q sm" data-limpar="1" type="button">Limpar filtros</button></div>`; return; }
+  $("#lst").innerHTML = v.map((e) => {
+    const volTxt = e.docs != null ? `${fmt(e.docs)} docs · ${fmt(e.processos)} proc. · ${pct(e.docs, T.documentos)}<div class="tr"><i style="width:${Math.max(e.docs / maxD * 100, 1)}%"></i></div>` : (e.novo ? (e.proc || e.processosCitados[0] ? "Processo: " + esc(e.processosCitados[0]) : "volume a levantar") : "volume não informado");
+    const opts = (e.novo ? ["Novo, não mapeado", "Pedido à equipe", "Só observado", "Resolvido"] : ["Pedido à equipe", "Só observado", "Resolvido"])
+      .map((s) => `<option ${s === e.statusAtual ? "selected" : ""}>${s}</option>`).join("");
+    return `<div class="it ${abertos.has(e.id) ? "open" : ""}" id="it-${e.id}">
+      <button class="row" data-tg="${e.id}" type="button" aria-expanded="${abertos.has(e.id)}">
+        <div><div class="nm">${esc(e.nome)}</div>
+          <div class="tags">${seloSt(e.statusAtual)}${seloP(e.prio)}<span class="ctn">${ctTxt(e)}</span>${e.local ? `<span class="loc">alterado localmente</span>` : ""}</div></div>
+        <div class="vol">${volTxt}</div>
+      </button>
+      <div class="bd">
+        <div><div class="k">O que acontece</div><p>${esc(e.acontece)}</p>
+          ${e.causa ? `<div class="k">Por que acontece</div><p>${esc(e.causa)}</p>` : ""}
+          <div class="k">O que fazer</div><p>${esc(e.fazer)}</p>
+          ${e.novo && e.stDoc ? `<div class="k">Status do documento</div><p>${esc(e.stDoc)}</p>` : ""}</div>
+        <div class="mg">
+          <label for="st-${e.id}">Status</label><select id="st-${e.id}" data-st="${e.id}">${opts}</select>
+          <label for="ob-${e.id}">Observação</label><textarea id="ob-${e.id}" data-ob="${e.id}" placeholder="Anote andamento, retorno da equipe...">${esc(e.obs)}</textarea>
+          <div class="acts">
+            ${e.statusAtual !== "Resolvido" ? `<button class="btn ok sm" data-resolver="${e.id}" type="button">Marcar como resolvido</button>` : ""}
+            <button class="btn q sm" data-salvarobs="${e.id}" type="button">Salvar observação</button>
+            ${e.local && !e.novo ? `<button class="btn q sm" data-desfazer="${e.id}" type="button">Desfazer alterações</button>` : ""}
+            ${e.novo ? `<button class="btn q sm" data-excluir="${e.id}" type="button">Excluir</button>` : ""}
+            ${e.em ? `<span class="when">alterado em ${esc(e.em)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function setErro(id, campos) {
+  if (/^N\d+$/.test(id)) { const n = ESTADO.novos.find((x) => x.id === id); if (n) Object.assign(n, campos, { em: agora() }); }
+  else { ESTADO.erros[id] = Object.assign({}, ESTADO.erros[id] || {}, campos, { em: agora() }); }
+  salvar(); renderLista(); if ($("#q").value.trim().length >= 2) renderBusca();
+}
+function abrir(id) {
+  filtro = { st: "todos", pr: "todos", ct: "todos" }; abertos.add(id); renderLista();
+  const el = document.getElementById("it-" + id); if (!el) return;
+  el.classList.add("flash"); el.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.classList.remove("flash"), 1200);
+}
+
+/* ===== Eventos ===== */
+$("#q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(renderBusca, 150); });
+$("#q").addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowDown" && atual.length) { ev.preventDefault(); ativo = (ativo + 1) % atual.length; marcar(); }
+  else if (ev.key === "ArrowUp" && atual.length) { ev.preventDefault(); ativo = (ativo - 1 + atual.length) % atual.length; marcar(); }
+  else if (ev.key === "Enter") { clearTimeout(timer); renderBusca(); if (atual.length) abrir(atual[Math.max(ativo, 0)].e.id); }
+  else if (ev.key === "Tab" && sugs.length && $("#q").value.trim().length >= 2 && !ev.shiftKey) { ev.preventDefault(); aplicarSug(0); }
+  else if (ev.key === "Escape") { $("#q").value = ""; renderBusca(); }
+});
+$("#sug").addEventListener("click", (ev) => { const b = ev.target.closest("[data-s]"); if (b) aplicarSug(+b.dataset.s); });
+$("#res").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".r"); if (b) return abrir(b.dataset.id);
+  if (ev.target.id === "regnovo") abrirForm($("#q").value.trim());
+});
+$("#chips").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (!b) return; filtro[b.dataset.f] = b.dataset.v; renderLista(); });
+$("#ord").addEventListener("change", (ev) => { ordem = ev.target.value; renderLista(); });
+$("#lst").addEventListener("click", (ev) => {
+  if (ev.target.closest("[data-limpar]")) { filtro = { st: "todos", pr: "todos", ct: "todos" }; renderLista(); return; }
+  const t = ev.target.closest("[data-tg],[data-resolver],[data-salvarobs],[data-desfazer],[data-excluir]"); if (!t) return;
+  if (t.dataset.tg) { const id = t.dataset.tg; abertos.has(id) ? abertos.delete(id) : abertos.add(id); renderLista(); }
+  else if (t.dataset.resolver) { setErro(t.dataset.resolver, { status: "Resolvido" }); aviso("Marcado como resolvido (salvo neste navegador)."); }
+  else if (t.dataset.salvarobs) { const id = t.dataset.salvarobs; setErro(id, { obs: document.getElementById("ob-" + id).value.slice(0, 1000) }); aviso("Observação salva neste navegador."); }
+  else if (t.dataset.desfazer) { delete ESTADO.erros[t.dataset.desfazer]; salvar(); renderLista(); aviso("Alterações locais desfeitas."); }
+  else if (t.dataset.excluir) { ESTADO.novos = ESTADO.novos.filter((n) => n.id !== t.dataset.excluir); abertos.delete(t.dataset.excluir); salvar(); renderLista(); aviso("Erro novo excluído."); }
+});
+$("#lst").addEventListener("change", (ev) => { const s = ev.target.closest("[data-st]"); if (s) { setErro(s.dataset.st, { status: s.value }); aviso("Status salvo neste navegador."); } });
+
+function abrirForm(texto) {
+  $("#fm").classList.add("show");
+  $("#f-tit").value = texto ? texto.charAt(0).toUpperCase() + texto.slice(1, 120) : "";
+  $("#f-desc").value = texto || ""; $("#f-proc").value = ""; $("#f-obs").value = "";
+  const d = texto ? texto.replace(/\D/g, "") : ""; if (d.length >= 15) $("#f-proc").value = texto.trim();
+  $("#gestao").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("#f-tit").focus(), 300);
+}
+$("#bnovo").addEventListener("click", () => abrirForm(""));
+$("#f-cancel").addEventListener("click", () => $("#fm").classList.remove("show"));
+$("#f-salvar").addEventListener("click", () => {
+  const tit = $("#f-tit").value.trim();
+  if (!tit) { $("#f-tit").focus(); aviso("Dê um nome curto ao erro."); return; }
+  const n = ESTADO.novos.reduce((m, x) => Math.max(m, +x.id.slice(1) || 0), 0) + 1;
+  ESTADO.novos.push({ id: "N" + n, titulo: tit.slice(0, 120), desc: $("#f-desc").value.trim().slice(0, 600), proc: $("#f-proc").value.trim().slice(0, 40),
+    stDoc: $("#f-st").value, obs: $("#f-obs").value.trim().slice(0, 1000), status: "Novo, não mapeado", em: agora() });
+  salvar(); $("#fm").classList.remove("show"); filtro = { st: "todos", pr: "todos", ct: "todos" }; renderLista();
+  aviso("Erro novo registrado neste navegador."); if ($("#q").value.trim().length >= 2) renderBusca();
+});
+$("#bexp").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(Object.assign({ exportadoEm: agora(), fonte: DADOS.fonte }, ESTADO), null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "painel_erros_eproc_estado.json";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  aviso("Estado exportado em JSON.");
+});
+$("#bimp").addEventListener("click", () => $("#fimp").click());
+$("#fimp").addEventListener("change", (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { ESTADO = sanear(JSON.parse(rd.result)); salvar(); renderLista(); aviso("Estado importado."); }
+    catch (e) { aviso("Arquivo inválido: não é um JSON exportado por este painel."); }
+    ev.target.value = "";
+  };
+  rd.readAsText(f);
+});
+
+/* ===== Página ===== */
+$("#per").textContent = DADOS.periodo + " · atualizado em " + DADOS.atualizado;
+$("#crit").textContent = "Alta: erro sem contorno (nada que o usuário faça resolve) ou que concentra 50% ou mais dos documentos parados. Média: tem contorno e concentra 5% ou mais dos documentos ou afeta 50 ou mais processos. Baixa: tem contorno e volume menor. Erros novos ficam \"A definir\". O cálculo usa só os números do documento.";
+$("#mais").innerHTML =
+  `<h3>Pedidos à equipe (aguardando retorno)</h3><ol>${DADOS.pedidos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>` +
+  `<h3>Detalhes técnicos e processos citados</h3><ul>${DADOS.erros.map((e) => `<li><b>${esc(e.nome)}</b>: ${e.detalhes.map(esc).join(" ")} Processos: ${e.processosCitados.map((p) => `<span class="mono">${esc(p)}</span>`).join(", ")}.</li>`).join("")}</ul>` +
+  `<h3>Linha do tempo</h3><ul>${DADOS.tempo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
+  `<h3>Limites</h3><ul>${DADOS.limites.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
+  `<div class="fonte">Fonte: documento ${esc(DADOS.fonte)}. Atualizado em ${DADOS.atualizado}.</div>`;
+renderPeso(); renderLista(); renderBusca();
+if (window.matchMedia("(max-width:520px)").matches) $("#q").placeholder = "Descreva o erro ou o nº do processo";
+$("#q").focus();
+</script>
+</body>
+</html>
