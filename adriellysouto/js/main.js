@@ -292,7 +292,7 @@
 
   const form = $("#contato-form");
   const status = $("#form-status");
-  form.addEventListener("submit", (event) => {
+  if (form) form.addEventListener("submit", (event) => {
     event.preventDefault();
     const nome = form.nome.value.trim();
     const email = form.email.value.trim();
@@ -310,7 +310,7 @@
     const lines = ["Nome: " + nome, "E-mail: " + email];
     if (telefone) lines.push("Telefone: " + telefone);
     lines.push("", mensagem);
-    const href = "mailto:adrysouto3@gmail.com?subject=" +
+    const href = "mailto:adriellysoutoarquitetura@gmail.com?subject=" +
       encodeURIComponent("Pedido de orçamento: " + nome) +
       "&body=" + encodeURIComponent(lines.join("\n"));
     status.textContent = "Abrindo o seu programa de e-mail com a mensagem pronta.";

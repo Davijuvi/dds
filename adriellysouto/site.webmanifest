@@ -3,8 +3,8 @@
   "short_name": "Adrielly Souto",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#EEEDEB",
-  "theme_color": "#EEEDEB",
+  "background_color": "#251d18",
+  "theme_color": "#251d18",
   "lang": "pt-BR",
   "icons": [
     {
