@@ -1,0 +1,21 @@
+{
+  "name": "Adrielly Souto, arquiteta e urbanista",
+  "short_name": "Adrielly Souto",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EEEDEB",
+  "theme_color": "#EEEDEB",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
