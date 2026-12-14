@@ -5,8 +5,8 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mobileQuery = window.matchMedia("(max-width: 760px)");
   const names = ["planta", "fachada", "perspectiva", "detalhe"];
-  const ink = "rgba(123, 113, 99, 0.55)";
-  const hair = "rgba(139, 128, 113, 0.28)";
+  const ink = "rgba(123, 113, 99, 0.26)";
+  const hair = "rgba(139, 128, 113, 0.12)";
 
   const studies = {
     planta: [
@@ -139,9 +139,10 @@
       ? { planta: [0.05, 0.1], fachada: [0.05, 0.14], perspectiva: [0.04, 0.12], detalhe: [0.04, 0.16] }
       : { planta: [0.56, 0.13], fachada: [0.62, 0.16], perspectiva: [0.58, 0.18], detalhe: [0.04, 0.7] };
     const spot = spots[name] || [0.1, 0.16];
+    const y = mobile ? height * 0.68 : height * spot[1] + my * 8;
     return {
-      x: width * spot[0] + mx * (mobile ? 0 : 12) + Math.sin(performance.now() / 1600) * (reduce ? 0 : 4),
-      y: height * spot[1] + my * (mobile ? 0 : 8),
+      x: width * (mobile ? 0.06 : spot[0]) + mx * (mobile ? 0 : 12) + Math.sin(performance.now() / 1600) * (reduce ? 0 : 4),
+      y: y,
       mobile: mobile
     };
   }
@@ -303,6 +304,10 @@
 
   function frame(now) {
     if (!running && !reduce) return;
+    if (document.documentElement.classList.contains("play-hero")) {
+      if (!reduce && running) requestAnimationFrame(frame);
+      return;
+    }
     resize();
     pickScene();
     const goal = Math.max(0, names.indexOf(targetName));

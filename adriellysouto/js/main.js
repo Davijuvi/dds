@@ -225,8 +225,28 @@
       show(0);
     }
     closeLuz(false);
+    const origin = $(".photo", article) || $(".work-media img", article);
+    const from = origin ? origin.getBoundingClientRect() : null;
     dialog.showModal();
     $("#modal-close").focus();
+    if (from && !reduce && frame && !frame.hidden) {
+      const flyer = origin.cloneNode();
+      flyer.className = "flyer";
+      flyer.alt = "";
+      flyer.style.left = from.left + "px";
+      flyer.style.top = from.top + "px";
+      flyer.style.width = from.width + "px";
+      flyer.style.height = from.height + "px";
+      document.body.append(flyer);
+      requestAnimationFrame(() => {
+        const to = frame.getBoundingClientRect();
+        const anim = flyer.animate([
+          { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" },
+          { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px" }
+        ], { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+        anim.finished.then(() => flyer.remove()).catch(() => flyer.remove());
+      });
+    }
   }
 
   $$(".work").forEach((article) => {
@@ -290,6 +310,106 @@
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   });
 
+
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!reduce && !fine && "IntersectionObserver" in window) {
+    const live = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-live");
+        live.unobserve(entry.target);
+      });
+    }, { threshold: 0.45 });
+    $$(".work-media.has-sketch").forEach((el) => live.observe(el));
+  }
+
+  (function openWork() {
+    const root = document.documentElement;
+    const hero = $(".hero");
+    const skip = $("#hero-skip");
+    const line = $("#room-line");
+    const dims = $$("#dims path");
+    const depth = $("#room-depth");
+    const notes = $("#notes");
+    const eq = $("#eq");
+    const figure = $("#hero-figure");
+    const nW = $("#n-w");
+    const nH = $("#n-h");
+    const nPd = $("#n-pd");
+    const nAng = $("#n-ang");
+    if (!hero || !root.classList.contains("play-hero") || !line) {
+      if (skip) skip.hidden = true;
+      return;
+    }
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const dur = mobile ? 4600 : 6600;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const fmt = (n) => round2(n).toFixed(2).replace(".", ",");
+    [line, ...dims].forEach((path) => {
+      path.style.strokeDasharray = "1";
+      path.style.strokeDashoffset = "1";
+    });
+    let started = 0;
+    let stopped = false;
+    let settling = false;
+
+    function finish() {
+      if (stopped) return;
+      stopped = true;
+      root.classList.remove("play-hero");
+      hero.classList.remove("is-settling");
+      hero.classList.add("is-ready");
+      if (skip) skip.hidden = true;
+      if (figure) figure.style.clipPath = "";
+    }
+    if (skip) skip.addEventListener("click", finish);
+
+    function frame(now) {
+      if (stopped) return;
+      if (!started) started = now;
+      const u = Math.min(1, (now - started) / dur);
+      if (line) line.style.strokeDashoffset = String(1 - ease(span(u, 0, 0.26)));
+      const dimsP = ease(span(u, 0.16, 0.42));
+      dims.forEach((path) => { path.style.strokeDashoffset = String(1 - dimsP); });
+      const w = round2(4.5 * ease(span(u, 0.2, 0.48)));
+      const h = round2(3.2 * ease(span(u, 0.24, 0.52)));
+      if (nW) nW.textContent = fmt(w) + " m";
+      if (nH) nH.textContent = fmt(h) + " m";
+      if (eq) {
+        eq.textContent = (w > 0 && h > 0)
+          ? "área = " + fmt(w) + " × " + fmt(h) + " = " + fmt(round2(w * h)) + " m²"
+          : "";
+      }
+      if (nPd) nPd.textContent = fmt(round2(2.8 * ease(span(u, 0.3, 0.52))));
+      if (nAng) nAng.textContent = String(Math.round(27 * ease(span(u, 0.32, 0.54))));
+      const vol = ease(span(u, 0.42, 0.66)) * (1 - ease(span(u, 0.7, 0.86)));
+      if (depth) {
+        depth.style.opacity = String(vol);
+        depth.style.transform = "translate(" + ((1 - Math.min(1, vol)) * -26) + "px, " + ((1 - Math.min(1, vol)) * 16) + "px)";
+      }
+      const leave = 1 - ease(span(u, 0.68, 0.88));
+      if (line) line.style.opacity = String(leave);
+      const dimGroup = $("#dims");
+      if (dimGroup) dimGroup.style.opacity = String(leave);
+      if (notes) notes.style.opacity = String(Math.min(1, ease(span(u, 0.16, 0.3)) * 4) * leave);
+      if (u >= 0.7 && !settling) {
+        settling = true;
+        root.classList.remove("play-hero");
+        hero.classList.add("is-settling");
+        if (figure) figure.style.clipPath = "inset(0 100% 0 0)";
+      }
+      if (settling && figure) {
+        const p = ease(span(u, 0.7, 0.98));
+        figure.style.clipPath = "inset(0 " + ((1 - p) * 100) + "% 0 0)";
+      }
+      if (u >= 1) { finish(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
 
   const form = $("#contato-form");
   const status = $("#form-status");
