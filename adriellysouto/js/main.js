@@ -332,7 +332,7 @@
     const depth = $("#room-depth");
     const notes = $("#notes");
     const eq = $("#eq");
-    const figure = $("#hero-figure");
+    const photo = $("#hero-photo");
     const nW = $("#n-w");
     const nH = $("#n-h");
     const nPd = $("#n-pd");
@@ -342,28 +342,40 @@
       return;
     }
     const mobile = window.matchMedia("(max-width: 760px)").matches;
-    const dur = mobile ? 4600 : 6600;
+    const dur = mobile ? 4800 : 7000;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const round2 = (n) => Math.round(n * 100) / 100;
     const fmt = (n) => round2(n).toFixed(2).replace(".", ",");
-    [line, ...dims].forEach((path) => {
-      path.style.strokeDasharray = "1";
-      path.style.strokeDashoffset = "1";
+    const lenOf = (path) => Math.max(path.getTotalLength(), 1);
+    const lineLen = lenOf(line);
+    line.style.strokeDasharray = String(lineLen);
+    line.style.strokeDashoffset = String(lineLen);
+    const dimLens = dims.map((path) => {
+      const len = lenOf(path);
+      path.style.strokeDasharray = String(len);
+      path.style.strokeDashoffset = String(len);
+      return len;
     });
+    if (photo) photo.style.clipPath = "inset(34% 8% 30% 8%)";
     let started = 0;
     let stopped = false;
-    let settling = false;
+    let revealing = false;
+    let named = false;
 
     function finish() {
       if (stopped) return;
       stopped = true;
+      if (photo) photo.style.clipPath = "inset(0)";
+      if (line) line.style.opacity = "0.82";
+      const dimGroup = $("#dims");
+      if (dimGroup) dimGroup.style.opacity = "0.7";
+      if (depth) depth.style.opacity = "0";
+      if (notes) notes.style.opacity = "0";
       root.classList.remove("play-hero");
-      hero.classList.remove("is-settling");
       hero.classList.add("is-ready");
       if (skip) skip.hidden = true;
-      if (figure) figure.style.clipPath = "";
     }
     if (skip) skip.addEventListener("click", finish);
 
@@ -371,39 +383,40 @@
       if (stopped) return;
       if (!started) started = now;
       const u = Math.min(1, (now - started) / dur);
-      if (line) line.style.strokeDashoffset = String(1 - ease(span(u, 0, 0.26)));
-      const dimsP = ease(span(u, 0.16, 0.42));
-      dims.forEach((path) => { path.style.strokeDashoffset = String(1 - dimsP); });
-      const w = round2(4.5 * ease(span(u, 0.2, 0.48)));
-      const h = round2(3.2 * ease(span(u, 0.24, 0.52)));
-      if (nW) nW.textContent = fmt(w) + " m";
-      if (nH) nH.textContent = fmt(h) + " m";
-      if (eq) {
-        eq.textContent = (w > 0 && h > 0)
-          ? "área = " + fmt(w) + " × " + fmt(h) + " = " + fmt(round2(w * h)) + " m²"
-          : "";
+      line.style.strokeDashoffset = String(lineLen * (1 - ease(span(u, 0, 0.4))));
+      const dimsP = ease(span(u, 0.28, 0.5));
+      dims.forEach((path, i) => { path.style.strokeDashoffset = String(dimLens[i] * (1 - dimsP)); });
+      const w = round2(12.4 * ease(span(u, 0.24, 0.5)));
+      const h = round2(2.8 * ease(span(u, 0.28, 0.52)));
+      if (nW) nW.textContent = fmt(w) + " m de frente";
+      if (nH) nH.textContent = "pé-direito " + fmt(h) + " m";
+      if (eq && w > 0 && h > 0) {
+        eq.textContent = "fachada = " + fmt(w) + " × " + fmt(h) + " = " + fmt(round2(w * h)) + " m²";
       }
-      if (nPd) nPd.textContent = fmt(round2(2.8 * ease(span(u, 0.3, 0.52))));
-      if (nAng) nAng.textContent = String(Math.round(27 * ease(span(u, 0.32, 0.54))));
-      const vol = ease(span(u, 0.42, 0.66)) * (1 - ease(span(u, 0.7, 0.86)));
+      if (nPd) nPd.textContent = fmt(h);
+      if (nAng) nAng.textContent = String(Math.round(18 * ease(span(u, 0.32, 0.52))));
+      const volIn = ease(span(u, 0.5, 0.68));
+      const volOut = ease(span(u, 0.78, 0.9));
       if (depth) {
-        depth.style.opacity = String(vol);
-        depth.style.transform = "translate(" + ((1 - Math.min(1, vol)) * -26) + "px, " + ((1 - Math.min(1, vol)) * 16) + "px)";
+        depth.style.opacity = String(volIn * (1 - volOut));
+        depth.style.transform = "translate(" + ((1 - volIn) * -18) + "px, " + ((1 - volIn) * 12) + "px)";
       }
-      const leave = 1 - ease(span(u, 0.68, 0.88));
-      if (line) line.style.opacity = String(leave);
+      const rest = 0.82;
+      line.style.opacity = String(u < 0.78 ? 1 : rest);
       const dimGroup = $("#dims");
-      if (dimGroup) dimGroup.style.opacity = String(leave);
-      if (notes) notes.style.opacity = String(Math.min(1, ease(span(u, 0.16, 0.3)) * 4) * leave);
-      if (u >= 0.7 && !settling) {
-        settling = true;
-        root.classList.remove("play-hero");
-        hero.classList.add("is-settling");
-        if (figure) figure.style.clipPath = "inset(0 100% 0 0)";
+      if (dimGroup) dimGroup.style.opacity = String(u < 0.78 ? 1 : 0.75);
+      if (notes) notes.style.opacity = String(Math.min(1, ease(span(u, 0.26, 0.4)) * 3) * (1 - ease(span(u, 0.74, 0.88))));
+      if (u >= 0.76 && !revealing) {
+        revealing = true;
+        hero.classList.add("is-revealing");
       }
-      if (settling && figure) {
-        const p = ease(span(u, 0.7, 0.98));
-        figure.style.clipPath = "inset(0 " + ((1 - p) * 100) + "% 0 0)";
+      if (revealing && photo) {
+        const p = ease(span(u, 0.76, 0.92));
+        photo.style.clipPath = "inset(" + (34 * (1 - p)) + "% " + (8 * (1 - p)) + "% " + (30 * (1 - p)) + "% " + (8 * (1 - p)) + "%)";
+      }
+      if (u >= 0.93 && !named) {
+        named = true;
+        root.classList.remove("play-hero");
       }
       if (u >= 1) { finish(); return; }
       requestAnimationFrame(frame);

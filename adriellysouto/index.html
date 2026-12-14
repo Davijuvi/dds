@@ -127,31 +127,6 @@
 
   <main id="conteudo">
     <section class="hero" data-scene="planta" aria-labelledby="hero-titulo">
-      <div class="hero-stage" id="hero-stage" aria-hidden="true">
-        <svg class="room" viewBox="0 0 760 440">
-          <g class="depth" id="room-depth">
-            <polygon points="80,120 150,68 700,68 630,120"/>
-            <polygon points="630,120 700,68 700,300 630,352"/>
-          </g>
-          <path id="room-line" pathLength="1" d="M90 352 V128 H630 V352 H470 V250 H250 V352 H90"/>
-          <g id="dims">
-            <path id="dim-w" pathLength="1" d="M90 96 H630"/>
-            <path pathLength="1" d="M90 88 V104 M630 88 V104"/>
-            <path id="dim-h" pathLength="1" d="M58 128 V352"/>
-            <path pathLength="1" d="M50 128 H66 M50 352 H66"/>
-            <path id="sun" pathLength="1" d="M90 128 A64 64 0 0 1 150 78"/>
-          </g>
-        </svg>
-        <div class="notes" id="notes">
-          <p><span id="n-w">0,00</span> m</p>
-          <p><span id="n-h">0,00</span> m</p>
-          <p class="eq" id="eq"></p>
-          <p class="meta">pé-direito <span id="n-pd">0,00</span> m</p>
-          <p class="meta">insolação <span id="n-ang">0</span>°</p>
-          <p class="meta">escala 1:50</p>
-        </div>
-      </div>
-      <button class="hero-skip" id="hero-skip" type="button">Pular</button>
       <div class="hero-copy">
         <p class="kicker">Arquitetura e interiores</p>
         <h1 id="hero-titulo"><span>Adrielly</span><span>Souto</span></h1>
@@ -160,10 +135,34 @@
         <p class="hero-line">Projeto acompanhado de perto, com o conjunto em 3D <em>em poucos dias</em>.</p>
         <a class="btn" href="https://wa.me/5582988633821?text=Ol%C3%A1%2C%20Adrielly.%20Vi%20seu%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
       </div>
+      <div class="hero-notes" id="notes">
+        <p id="n-w"></p>
+        <p id="n-h"></p>
+        <p class="eq" id="eq"></p>
+        <p>insolação <span id="n-ang">0</span>°</p>
+        <p>escala 1:50</p>
+      </div>
       <figure class="hero-figure" id="hero-figure">
-        <img src="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg" width="1920" height="1080" alt="Render da fachada e da piscina da Casa J&amp;S, em Arapiraca" fetchpriority="high">
+        <img id="hero-photo" src="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg" width="1920" height="1080" alt="Render da fachada e da piscina da Casa J&amp;S, em Arapiraca" fetchpriority="high">
+        <div class="hero-stage" id="hero-stage" aria-hidden="true">
+          <svg class="room" viewBox="0 0 640 420">
+            <g class="depth" id="room-depth">
+              <polygon points="46,150 84,118 596,118 558,150"/>
+              <polygon points="558,150 596,118 596,248 558,280"/>
+            </g>
+            <path id="room-line" d="M46 280 H558 V150 H46 Z M46 208 H558 M130 150 V208 M230 150 V208 M330 150 V208 M430 150 V208"/>
+            <g id="dims">
+              <path pathLength="1" d="M46 128 H558"/>
+              <path pathLength="1" d="M46 120 V136 M558 120 V136"/>
+              <path pathLength="1" d="M24 150 V280"/>
+              <path pathLength="1" d="M16 150 H32 M16 280 H32"/>
+            </g>
+          </svg>
+        </div>
+        <p class="hero-whisper"><em>da linha à obra</em></p>
         <figcaption>Casa J&amp;S, Arapiraca. Modelagem e desenho. Renderização de terceiros.</figcaption>
       </figure>
+      <button class="hero-skip" id="hero-skip" type="button">Pular</button>
     </section>
 
     <section class="section" id="sobre" data-scene="planta">
