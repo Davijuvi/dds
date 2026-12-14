@@ -28,9 +28,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:ital,wght@1,300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Poppins:ital,wght@1,300&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg">
-  <script>document.documentElement.classList.add("js");try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("play-hero");}catch(e){}</script>
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="css/styles.css">
   <script type="application/ld+json">
   {
@@ -67,8 +67,7 @@
 </head>
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-  <div class="spine" aria-hidden="true"><i id="spine"></i></div>
-  <div class="cursor" id="cursor" hidden></div>
+  <canvas id="croqui" aria-hidden="true"></canvas>
 
   <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
     <symbol id="i-wa" viewBox="0 0 24 24">
@@ -127,49 +126,22 @@
   </header>
 
   <main id="conteudo">
-    <section class="hero" aria-labelledby="hero-titulo">
-      <div class="hero-stage" id="hero-stage" aria-hidden="true">
-        <svg class="room" viewBox="0 0 680 400">
-          <g class="depth" id="room-depth">
-            <polygon points="560,78 642,28 642,292 560,342"/>
-            <polygon points="78,78 160,28 642,28 560,78"/>
-          </g>
-          <path id="room-line" pathLength="1" d="M78 342 V78 H210 V156 H332 V78 H560 V342 Z"/>
-          <g id="dims">
-            <path id="dim-w" pathLength="1" d="M78 52 H560"/>
-            <path pathLength="1" d="M78 44 V60 M560 44 V60"/>
-            <path id="dim-h" pathLength="1" d="M54 78 V342"/>
-            <path pathLength="1" d="M46 78 H62 M46 342 H62"/>
-            <path id="sun" pathLength="1" d="M78 78 A52 52 0 0 1 128 46"/>
-          </g>
-        </svg>
-        <div class="notes" id="notes">
-          <p><span id="n-w">0,00</span> m</p>
-          <p><span id="n-h">0,00</span> m</p>
-          <p class="eq">área = 4,50 × 3,20 = <span id="n-area">0,00</span> m²</p>
-          <p class="pd-note">pé-direito <span id="n-pd">0,00</span> m</p>
-          <p class="sun-note">insolação <span id="n-ang">0</span>°</p>
-          <p>escala 1:50</p>
-        </div>
-        <img class="fly-mark" id="fly-mark" alt="" src="assets/logo/monograma.svg" width="220" height="274">
-      </div>
-      <button class="hero-skip" id="hero-skip" type="button">Pular</button>
+    <section class="hero" data-scene="planta" aria-labelledby="hero-titulo">
       <div class="hero-copy">
-        <img class="hero-mark" id="hero-mark" src="assets/logo/monograma.svg" width="148" height="184" alt="">
-        <p class="hero-tag">Arquitetura e interiores</p>
+        <p class="kicker">Arquitetura e interiores</p>
         <h1 id="hero-titulo"><span>Adrielly</span><span>Souto</span></h1>
         <p class="hero-role">Arquiteta e Urbanista</p>
         <p class="hero-cau">CAU A318270-3, Maceió</p>
         <p class="hero-line">Projeto acompanhado de perto, com o conjunto em 3D <em>em poucos dias</em>.</p>
         <a class="btn" href="https://wa.me/5582988633821?text=Ol%C3%A1%2C%20Adrielly.%20Vi%20seu%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
       </div>
-      <figure class="hero-figure" id="hero-figure">
+      <figure class="hero-figure">
         <img src="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg" width="1920" height="1080" alt="Render da fachada e da piscina da Casa J&amp;S, em Arapiraca" fetchpriority="high">
         <figcaption>Casa J&amp;S, Arapiraca. Modelagem e desenho. Renderização de terceiros.</figcaption>
       </figure>
     </section>
 
-    <section class="section" id="sobre">
+    <section class="section" id="sobre" data-scene="planta">
       <div class="wrap about reveal">
         <img src="assets/fotos/retrato.jpg" width="864" height="1072" alt="Retrato de Adrielly Souto" loading="lazy" decoding="async">
         <div>
@@ -181,9 +153,7 @@
       </div>
     </section>
 
-    <div class="ink-rule" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><path pathLength="1" d="M0 2 H100"/></svg></div>
-
-    <section class="section" id="servicos">
+    <section class="section" id="servicos" data-scene="fachada">
       <div class="wrap reveal">
         <p class="kicker">Serviços</p>
         <h2>O que o projeto pede</h2>
@@ -212,9 +182,7 @@
       </div>
     </section>
 
-    <div class="ink-rule" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><path pathLength="1" d="M0 2 H100"/></svg></div>
-
-    <section class="section" id="portfolio">
+    <section class="section" id="portfolio" data-scene="perspectiva">
       <div class="wrap">
         <div class="reveal">
           <p class="kicker">Portfólio</p>
@@ -490,7 +458,7 @@
       </div>
     </section>
 
-    <section class="section" id="trabalho">
+    <section class="section" id="trabalho" data-scene="fachada">
       <div class="wrap reveal">
         <p class="kicker">Como trabalho</p>
         <h2>Três compromissos</h2>
@@ -514,28 +482,64 @@
       </div>
     </section>
 
-    <section class="section contato" id="contato">
-      <div class="wrap reveal">
-        <h2>Dúvidas?</h2>
-        <ul class="duvidas-list">
-          <li>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h3l1.4 3.2-2 1.2a12 12 0 0 0 5.2 5.2l1.2-2L21 12v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 5.2 2 2 0 0 1 5 3h3z"/></svg>
-            <a href="https://wa.me/5582988633821?text=Ol%C3%A1%2C%20Adrielly.%20Vi%20seu%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">(82) 9 8863-3821</a>
-          </li>
-          <li>
-            <svg aria-hidden="true"><use href="#i-ig"></use></svg>
-            <a href="https://www.instagram.com/adriellysouto/" target="_blank" rel="noopener noreferrer">@adriellysouto</a>
-          </li>
-          <li>
-            <svg aria-hidden="true"><use href="#i-mail"></use></svg>
-            <a href="mailto:adriellysoutoarquitetura@gmail.com">adriellysoutoarquitetura@gmail.com</a>
-          </li>
-          <li>
-            <svg aria-hidden="true"><use href="#i-in"></use></svg>
-            <a href="https://www.linkedin.com/in/adrielly-souto-19a790270" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          </li>
-        </ul>
-        <p class="contato-note">CAU A318270-3, Maceió, Alagoas</p>
+    <section class="section contato" id="contato" data-scene="detalhe">
+      <div class="wrap contact-grid reveal">
+        <div>
+          <p class="kicker">Contato</p>
+          <h2>Vamos conversar</h2>
+          <p class="lead">Conte o que você imagina. A resposta chega <em>com calma</em> e clareza.</p>
+          <ul class="duvidas-list">
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h3l1.4 3.2-2 1.2a12 12 0 0 0 5.2 5.2l1.2-2L21 12v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 5.2 2 2 0 0 1 5 3h3z"/></svg>
+              <a href="https://wa.me/5582988633821?text=Ol%C3%A1%2C%20Adrielly.%20Vi%20seu%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">(82) 9 8863-3821</a>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#i-ig"></use></svg>
+              <a href="https://www.instagram.com/adriellysouto/" target="_blank" rel="noopener noreferrer">@adriellysouto</a>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#i-mail"></use></svg>
+              <a href="mailto:adriellysoutoarquitetura@gmail.com">adriellysoutoarquitetura@gmail.com</a>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#i-in"></use></svg>
+              <a href="https://www.linkedin.com/in/adrielly-souto-19a790270" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </li>
+          </ul>
+          <p class="contato-note">CAU A318270-3, Maceió, Alagoas</p>
+        </div>
+        <form class="card" id="contato-form" novalidate>
+          <input class="honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label>Nome
+            <input name="nome" type="text" autocomplete="name" required>
+          </label>
+          <label>WhatsApp
+            <input name="telefone" type="tel" inputmode="tel" autocomplete="tel" required>
+          </label>
+          <label>E-mail
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>Tipo de projeto
+            <select name="tipo" required>
+              <option value="">Escolha</option>
+              <option>Residencial</option>
+              <option>Interiores</option>
+              <option>Comercial</option>
+              <option>Reforma</option>
+              <option>Outro</option>
+            </select>
+          </label>
+          <label>Mensagem
+            <textarea name="mensagem" rows="5" required></textarea>
+          </label>
+          <label class="check">
+            <input name="consentimento" type="checkbox" required>
+            <span>Autorizo o uso destes dados apenas para responder este contato.</span>
+          </label>
+          <button class="btn" type="submit">Enviar mensagem</button>
+          <p class="form-status" id="form-status" role="status"></p>
+          <p class="or">ou fale direto no <a href="https://wa.me/5582988633821?text=Ol%C3%A1%2C%20Adrielly.%20Vi%20seu%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+        </form>
       </div>
     </section>
   </main>
@@ -617,6 +621,7 @@
     </div>
   </dialog>
 
+  <script src="js/croqui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
