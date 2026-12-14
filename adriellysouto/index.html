@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:ital,wght@1,300&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js");try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("play-hero");}catch(e){}</script>
   <link rel="stylesheet" href="css/styles.css">
   <script type="application/ld+json">
   {
@@ -100,6 +100,7 @@
       </a>
       <nav class="menu" id="menu" aria-label="Seções">
         <a href="#sobre">Sobre</a>
+        <a href="#servicos">Serviços</a>
         <a href="#portfolio">Portfólio</a>
         <a href="#trabalho">Trabalho</a>
         <a href="#contato">Contato</a>
@@ -125,6 +126,55 @@
 
   <main id="conteudo">
     <section class="hero" aria-labelledby="hero-titulo">
+      <div class="hero-stage" aria-hidden="true">
+        <svg class="sheet" viewBox="0 0 980 560">
+          <g class="ln walls">
+            <path data-draw pathLength="1" d="M70 64 H250"/>
+            <path data-draw pathLength="1" d="M318 64 H560"/>
+            <path data-draw pathLength="1" d="M560 64 V214"/>
+            <path data-draw pathLength="1" d="M560 214 H730"/>
+            <path data-draw pathLength="1" d="M730 214 V448"/>
+            <path data-draw pathLength="1" d="M730 448 H70"/>
+            <path data-draw pathLength="1" d="M70 448 V64"/>
+            <path data-draw pathLength="1" d="M70 230 H188"/>
+            <path data-draw pathLength="1" d="M250 230 H400"/>
+            <path data-draw pathLength="1" d="M400 64 V292"/>
+            <path data-draw pathLength="1" d="M400 352 V448"/>
+            <path data-draw pathLength="1" d="M230 230 V448"/>
+          </g>
+          <g class="ln openings">
+            <path data-draw pathLength="1" d="M250 72 H318 M250 80 H318"/>
+            <path data-draw pathLength="1" d="M188 230 A28 28 0 0 1 216 258"/>
+            <path data-draw pathLength="1" d="M400 292 H468"/>
+            <path data-draw pathLength="1" d="M760 196 H930 V372 H760 Z"/>
+          </g>
+          <g class="ln dims">
+            <path data-draw pathLength="1" d="M70 36 H560"/>
+            <path data-draw pathLength="1" d="M70 28 V44 M560 28 V44"/>
+            <path data-draw pathLength="1" d="M42 64 V448"/>
+            <path data-draw pathLength="1" d="M34 64 H50 M34 448 H50"/>
+            <path data-draw pathLength="1" d="M760 392 H930"/>
+          </g>
+          <g class="ln hatch">
+            <path data-draw pathLength="1" d="M418 310 L500 392"/>
+            <path data-draw pathLength="1" d="M438 300 L530 392"/>
+            <path data-draw pathLength="1" d="M470 300 L548 378"/>
+            <path data-draw pathLength="1" d="M500 300 L548 348"/>
+            <path data-draw pathLength="1" d="M778 214 L912 348"/>
+            <path data-draw pathLength="1" d="M778 250 L880 352"/>
+          </g>
+          <g class="anno">
+            <text x="250" y="28">16.40</text>
+            <text x="18" y="270">11.20</text>
+            <text x="812" y="412">7.60</text>
+            <text x="150" y="160">ESTAR</text>
+            <text x="455" y="150">SUÍTE</text>
+            <text x="800" y="290">PISCINA</text>
+          </g>
+        </svg>
+        <div class="crosshair" id="crosshair" hidden><i></i><b></b></div>
+      </div>
+      <button class="hero-skip" id="hero-skip" type="button">Pular</button>
       <div class="hero-copy">
         <p class="hero-tag">Arquitetura e interiores</p>
         <h1 id="hero-titulo"><span>Adrielly</span><span>Souto</span></h1>
@@ -151,6 +201,39 @@
       </div>
     </section>
 
+    <div class="ink-rule" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><path pathLength="1" d="M0 2 H100"/></svg></div>
+
+    <section class="section" id="servicos">
+      <div class="wrap reveal">
+        <p class="kicker">Serviços</p>
+        <h2>O que o projeto pede</h2>
+        <ol class="services">
+          <li>
+            <h3>Arquitetura residencial</h3>
+            <p>Casas e edifícios, da planta à fachada.</p>
+          </li>
+          <li>
+            <h3>Interiores</h3>
+            <p>Ambientes, mobiliário e ambientação.</p>
+          </li>
+          <li>
+            <h3>Projeto executivo</h3>
+            <p>Detalhamento e compatibilização.</p>
+          </li>
+          <li>
+            <h3>Modelagem e renders 3D</h3>
+            <p>O volume completo, para decidir com clareza.</p>
+          </li>
+          <li>
+            <h3>Acompanhamento</h3>
+            <p>Presença em cada etapa combinada.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="ink-rule" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><path pathLength="1" d="M0 2 H100"/></svg></div>
+
     <section class="section" id="portfolio">
       <div class="wrap">
         <div class="reveal">
@@ -170,8 +253,9 @@
         <div class="works">
           <article class="work is-feature reveal" data-cats="residencial" data-title="Casa J&amp;S" data-kicker="Residencial de luxo">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg" width="1920" height="1080" alt="Render da fachada e da piscina da Casa J&amp;S, em Arapiraca" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/casa-js/casa-js-planta-01.webp" width="770" height="551" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/casa-js/casa-js-render-01-fachada-piscina.jpg" width="1920" height="1080" alt="Render da fachada e da piscina da Casa J&amp;S, em Arapiraca" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Residencial de luxo</span>
@@ -202,8 +286,9 @@
 
           <article class="work is-narrow is-tall reveal" data-cats="residencial" data-title="La Plage" data-kicker="Edifício residencial">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/la-plage/la-plage-render-01-fachada.jpg" width="1491" height="1920" alt="Render da fachada do edifício La Plage, na Praia do Francês" loading="lazy" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/la-plage/la-plage-desenho-01-fachada-frontal.webp" width="644" height="478" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/la-plage/la-plage-render-01-fachada.jpg" width="1491" height="1920" alt="Render da fachada do edifício La Plage, na Praia do Francês" loading="lazy" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Edifício residencial</span>
@@ -236,8 +321,9 @@
 
           <article class="work is-narrow is-tall reveal" data-cats="comercial" data-title="Deck 226" data-kicker="Edifício comercial">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/deck-226/deck-226-render-01-vista-aerea.jpg" width="1685" height="1920" alt="Render da vista aérea do edifício comercial Deck 226, em Maceió" loading="lazy" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/deck-226/deck-226-cortes.webp" width="1129" height="494" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/deck-226/deck-226-render-01-vista-aerea.jpg" width="1685" height="1920" alt="Render da vista aérea do edifício comercial Deck 226, em Maceió" loading="lazy" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Edifício comercial</span>
@@ -268,8 +354,9 @@
 
           <article class="work is-wide reveal" data-cats="residencial" data-title="Marbella" data-kicker="Edifício residencial">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/marbella/marbella-render-01-fachada-dia.jpg" width="1728" height="972" alt="Render da fachada diurna do edifício Marbella, em Maceió" loading="lazy" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/marbella/marbella-paginacao-cobertura.webp" width="2400" height="1607" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/marbella/marbella-render-01-fachada-dia.jpg" width="1728" height="972" alt="Render da fachada diurna do edifício Marbella, em Maceió" loading="lazy" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Edifício residencial</span>
@@ -293,14 +380,18 @@
                 <img alt="Fachada noturna do Marbella, em baixa resolução" data-src="assets/projetos/marbella/marbella-render-03-fachada-noturna.jpg" width="490" height="368" data-caption="Fachada noturna, em baixa resolução" data-kind="render">
                 <img alt="Planta do pavimento tipo do Marbella" data-src="assets/projetos/marbella/marbella-planta-pavimento-tipo.webp" width="757" height="756" data-caption="Pavimento tipo" data-kind="desenho">
                 <img alt="Prancha de detalhamento de banheiros e bancadas do Marbella" data-src="assets/projetos/marbella/marbella-detalhamentos.webp" width="1920" height="1403" data-caption="Detalhamentos" data-kind="desenho">
+                <img alt="Planta de paginação de piso da cobertura do Marbella, escala 1:75" data-src="assets/projetos/marbella/marbella-paginacao-cobertura.webp" width="2400" height="1607" data-caption="Paginação de piso, cobertura, 1:75, execução" data-kind="desenho">
+                <img alt="Planta de localização das bancadas da cobertura do Marbella" data-src="assets/projetos/marbella/marbella-bancadas-localizacao.webp" width="1972" height="2001" data-caption="Localização de bancadas, cobertura, 1:75" data-kind="desenho">
+                <img alt="Plantas e cortes de detalhamento de bancadas da cobertura do Marbella, escala 1:25" data-src="assets/projetos/marbella/marbella-bancadas-detalhe.webp" width="1885" height="2001" data-caption="Detalhamento de bancadas, cobertura, 1:25" data-kind="desenho">
               </div>
             </div>
           </article>
 
           <article class="work is-half reveal" data-cats="residencial" data-title="Barra Clube" data-kicker="Edifício residencial">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/barra-clube/barra-clube-render-01-piscina.jpg" width="1920" height="1081" alt="Render da área de piscina do Barra Clube, em Barra de São Miguel" loading="lazy" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/barra-clube/barra-clube-planta-pavimento-tipo.webp" width="1920" height="961" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/barra-clube/barra-clube-render-01-piscina.jpg" width="1920" height="1081" alt="Render da área de piscina do Barra Clube, em Barra de São Miguel" loading="lazy" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Edifício residencial</span>
@@ -330,8 +421,9 @@
 
           <article class="work is-half reveal" data-cats="residencial interiores" data-title="Attos" data-kicker="Residencial, interiores">
             <div class="work-face">
-              <div class="work-media">
-                <img src="assets/projetos/attos/attos-render-01-fachada.jpg" width="1425" height="802" alt="Render da fachada do Residencial Attos, em Francês" loading="lazy" decoding="async">
+              <div class="work-media has-sketch">
+                <img class="sketch" src="assets/projetos/attos/attos-planta-01.webp" width="1489" height="1053" alt="" loading="lazy" decoding="async">
+                <img class="photo" src="assets/projetos/attos/attos-render-01-fachada.jpg" width="1425" height="802" alt="Render da fachada do Residencial Attos, em Francês" loading="lazy" decoding="async">
               </div>
               <div>
                 <span class="work-kicker">Residencial, interiores</span>
@@ -477,6 +569,7 @@
       </div>
       <nav class="footer-nav" aria-label="Rodapé">
         <a href="#sobre">Sobre</a>
+        <a href="#servicos">Serviços</a>
         <a href="#portfolio">Portfólio</a>
         <a href="#trabalho">Trabalho</a>
         <a href="#contato">Contato</a>

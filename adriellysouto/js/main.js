@@ -290,6 +290,114 @@
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
   });
 
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!reduce && !finePointer && "IntersectionObserver" in window) {
+    const live = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-live");
+        live.unobserve(entry.target);
+      });
+    }, { threshold: 0.55 });
+    $$(".work-media.has-sketch").forEach((el) => live.observe(el));
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    const rules = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-on");
+        rules.unobserve(entry.target);
+      });
+    }, { threshold: 0.6 });
+    $$(".ink-rule").forEach((el) => rules.observe(el));
+  }
+
+  (function drawHero() {
+    const root = document.documentElement;
+    const hero = $(".hero");
+    const skip = $("#hero-skip");
+    if (!hero || !root.classList.contains("play-hero")) {
+      if (skip) skip.hidden = true;
+      return;
+    }
+    const sheet = $(".sheet", hero);
+    const cross = $("#crosshair");
+    const paths = $$("[data-draw]", sheet);
+    const anno = $(".anno", sheet);
+    paths.forEach((path) => {
+      path.style.strokeDasharray = "1";
+      path.style.strokeDashoffset = "1";
+    });
+    const lengths = paths.map((path) => Math.max(path.getTotalLength(), 1));
+    const total = lengths.reduce((sum, len) => sum + len, 0);
+    const mobile = window.matchMedia("(max-width: 700px)").matches;
+    const drawMs = mobile ? 4000 : 5400;
+    const fadeMs = 1100;
+    let started = 0;
+    let stopped = false;
+
+    function tip(path, t) {
+      const len = path.getTotalLength();
+      const pt = path.getPointAtLength(Math.max(0, Math.min(len, len * t)));
+      const ctm = path.getScreenCTM();
+      if (!ctm) return null;
+      return new DOMPoint(pt.x, pt.y).matrixTransform(ctm);
+    }
+
+    function finish() {
+      if (stopped) return;
+      stopped = true;
+      root.classList.remove("play-hero");
+      hero.classList.add("is-ready");
+      if (skip) skip.hidden = true;
+      if (cross) cross.hidden = true;
+    }
+
+    if (skip) skip.addEventListener("click", finish);
+
+    function frame(now) {
+      if (stopped) return;
+      if (!started) started = now;
+      const elapsed = now - started;
+      if (elapsed >= drawMs + fadeMs) { finish(); return; }
+      if (elapsed >= drawMs) {
+        hero.classList.add("is-fade");
+        paths.forEach((path) => { path.style.strokeDashoffset = "0"; });
+        if (anno) anno.style.opacity = "1";
+        if (cross) cross.hidden = true;
+        root.classList.remove("play-hero");
+        requestAnimationFrame(frame);
+        return;
+      }
+      const dist = (elapsed / drawMs) * total;
+      let acc = 0;
+      let current = paths[0];
+      let local = 0;
+      for (let i = 0; i < paths.length; i++) {
+        if (dist <= acc + lengths[i] || i === paths.length - 1) {
+          current = paths[i];
+          local = lengths[i] ? Math.min(1, (dist - acc) / lengths[i]) : 1;
+          for (let j = 0; j < i; j++) paths[j].style.strokeDashoffset = "0";
+          paths[i].style.strokeDashoffset = String(1 - local);
+          for (let j = i + 1; j < paths.length; j++) paths[j].style.strokeDashoffset = "1";
+          break;
+        }
+        acc += lengths[i];
+      }
+      if (cross && current) {
+        const pt = tip(current, local);
+        if (pt) {
+          cross.hidden = false;
+          cross.style.left = pt.x + "px";
+          cross.style.top = pt.y + "px";
+        }
+      }
+      if (anno) anno.style.opacity = elapsed > drawMs * 0.8 ? "1" : "0";
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
   const form = $("#contato-form");
   const status = $("#form-status");
   if (form) form.addEventListener("submit", (event) => {
