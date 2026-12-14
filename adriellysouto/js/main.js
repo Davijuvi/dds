@@ -45,11 +45,10 @@
     sections.forEach((section) => spy.observe(section));
   }
 
-  $$(".reveal").forEach((el) => {
-    if (reduce || !("IntersectionObserver" in window)) {
-      el.classList.add("is-in");
-      return;
-    }
+  $$(".work-media, .about img").forEach((el) => el.classList.add("mask-in"));
+  const revealEls = $$(".reveal, .mask-in");
+  revealEls.forEach((el) => {
+    if (reduce || !("IntersectionObserver" in window)) el.classList.add("is-in");
   });
   if (!reduce && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
@@ -59,7 +58,7 @@
         io.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-    $$(".reveal").forEach((el) => io.observe(el));
+    revealEls.forEach((el) => io.observe(el));
   }
 
   const filterButtons = $$(".filters button");
@@ -225,8 +224,30 @@
       show(0);
     }
     closeLuz(false);
+    const origin = $(".photo, .work-media img", article);
+    const from = origin ? origin.getBoundingClientRect() : null;
     dialog.showModal();
     $("#modal-close").focus();
+    if (from && !reduce && frame && !frame.hidden) {
+      const flyer = origin.cloneNode();
+      flyer.className = "flyer";
+      flyer.alt = "";
+      const place = (rect) => {
+        flyer.style.left = rect.left + "px";
+        flyer.style.top = rect.top + "px";
+        flyer.style.width = rect.width + "px";
+        flyer.style.height = rect.height + "px";
+      };
+      place(from);
+      document.body.append(flyer);
+      requestAnimationFrame(() => {
+        const to = frame.getBoundingClientRect();
+        flyer.animate([
+          { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" },
+          { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px" }
+        ], { duration: 720, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }).finished.then(() => flyer.remove()).catch(() => flyer.remove());
+      });
+    }
   }
 
   $$(".work").forEach((article) => {
@@ -312,45 +333,117 @@
     $$(".ink-rule").forEach((el) => rules.observe(el));
   }
 
-  (function drawHero() {
+  const spine = $("#spine");
+  const setScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? window.scrollY / max : 0;
+    document.documentElement.style.setProperty("--scroll", String(p));
+    if (spine) spine.style.height = (p * 100) + "%";
+  };
+  setScroll();
+  document.addEventListener("scroll", setScroll, { passive: true });
+
+  if (finePointer && !reduce) {
+    let y = window.scrollY;
+    let target = y;
+    let running = false;
+    const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.addEventListener("wheel", (event) => {
+      if (document.querySelector("dialog[open]") || document.body.classList.contains("nav-open")) return;
+      event.preventDefault();
+      target = Math.max(0, Math.min(maxScroll(), target + event.deltaY));
+      if (!running) {
+        running = true;
+        const step = () => {
+          y += (target - y) * 0.12;
+          if (Math.abs(target - y) < 0.5) {
+            y = target;
+            running = false;
+          }
+          window.scrollTo(0, y);
+          if (running) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }, { passive: false });
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link) return;
+      const id = link.getAttribute("href").slice(1);
+      const dest = document.getElementById(id);
+      if (!dest) return;
+      target = Math.max(0, dest.getBoundingClientRect().top + window.scrollY - 72);
+      y = window.scrollY;
+    });
+
+    const cursor = $("#cursor");
+    if (cursor) {
+      document.body.classList.add("has-cursor");
+      cursor.hidden = false;
+      window.addEventListener("mousemove", (event) => {
+        cursor.style.left = event.clientX + "px";
+        cursor.style.top = event.clientY + "px";
+        const hot = event.target.closest("a, button");
+        cursor.classList.toggle("is-hot", Boolean(hot));
+      });
+    }
+    $$(".btn, .brand, .work-open").forEach((el) => {
+      el.addEventListener("mousemove", (event) => {
+        const rect = el.getBoundingClientRect();
+        const x = (event.clientX - (rect.left + rect.width / 2)) * 0.2;
+        const yOff = (event.clientY - (rect.top + rect.height / 2)) * 0.28;
+        el.style.transform = "translate(" + x.toFixed(1) + "px, " + yOff.toFixed(1) + "px)";
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  }
+
+  (function measureHero() {
     const root = document.documentElement;
     const hero = $(".hero");
     const skip = $("#hero-skip");
+    const line = $("#room-line");
+    const dims = $$("#dims path");
+    const depth = $("#room-depth");
+    const notes = $("#notes");
+    const fly = $("#fly-mark");
+    const mark = $("#hero-mark");
+    const figure = $("#hero-figure");
+    const nW = $("#n-w");
+    const nH = $("#n-h");
+    const nArea = $("#n-area");
+    const nPd = $("#n-pd");
+    const nAng = $("#n-ang");
     if (!hero || !root.classList.contains("play-hero")) {
       if (skip) skip.hidden = true;
       return;
     }
-    const sheet = $(".sheet", hero);
-    const cross = $("#crosshair");
-    const paths = $$("[data-draw]", sheet);
-    const anno = $(".anno", sheet);
-    paths.forEach((path) => {
+    const mobile = window.matchMedia("(max-width: 700px)").matches;
+    const dur = mobile ? 4600 : 6400;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const span = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const num = (n, digits) => n.toFixed(digits).replace(".", ",");
+    [line, ...dims].forEach((path) => {
+      if (!path) return;
       path.style.strokeDasharray = "1";
       path.style.strokeDashoffset = "1";
     });
-    const lengths = paths.map((path) => Math.max(path.getTotalLength(), 1));
-    const total = lengths.reduce((sum, len) => sum + len, 0);
-    const mobile = window.matchMedia("(max-width: 700px)").matches;
-    const drawMs = mobile ? 4000 : 5400;
-    const fadeMs = 1100;
     let started = 0;
     let stopped = false;
-
-    function tip(path, t) {
-      const len = path.getTotalLength();
-      const pt = path.getPointAtLength(Math.max(0, Math.min(len, len * t)));
-      const ctm = path.getScreenCTM();
-      if (!ctm) return null;
-      return new DOMPoint(pt.x, pt.y).matrixTransform(ctm);
-    }
+    let settling = false;
+    let from = null;
+    let to = null;
 
     function finish() {
       if (stopped) return;
       stopped = true;
       root.classList.remove("play-hero");
+      hero.classList.remove("is-settling");
       hero.classList.add("is-ready");
       if (skip) skip.hidden = true;
-      if (cross) cross.hidden = true;
+      if (fly) fly.hidden = true;
+      if (figure) figure.style.clipPath = "inset(0)";
     }
 
     if (skip) skip.addEventListener("click", finish);
@@ -358,41 +451,60 @@
     function frame(now) {
       if (stopped) return;
       if (!started) started = now;
-      const elapsed = now - started;
-      if (elapsed >= drawMs + fadeMs) { finish(); return; }
-      if (elapsed >= drawMs) {
-        hero.classList.add("is-fade");
-        paths.forEach((path) => { path.style.strokeDashoffset = "0"; });
-        if (anno) anno.style.opacity = "1";
-        if (cross) cross.hidden = true;
+      const u = Math.min(1, (now - started) / dur);
+      const draw = ease(span(u, 0, 0.24));
+      if (line) line.style.strokeDashoffset = String(1 - draw);
+      const dimsP = ease(span(u, 0.16, 0.42));
+      dims.forEach((path) => { path.style.strokeDashoffset = String(1 - dimsP); });
+      const w = 4.5 * ease(span(u, 0.18, 0.46));
+      const h = 3.2 * ease(span(u, 0.22, 0.5));
+      if (nW) nW.textContent = num(w, 2);
+      if (nH) nH.textContent = num(h, 2);
+      if (nArea) nArea.textContent = num(w * h, 2);
+      if (nPd) nPd.textContent = num(2.8 * ease(span(u, 0.3, 0.52)), 2);
+      if (nAng) nAng.textContent = String(Math.round(32 * ease(span(u, 0.32, 0.54))));
+      const vol = ease(span(u, 0.4, 0.66)) * (1 - ease(span(u, 0.6, 0.8)));
+      if (depth) {
+        depth.style.opacity = String(vol);
+        depth.style.transform = "translate(" + ((1 - Math.min(1, vol * 1.4)) * -28) + "px, " + ((1 - Math.min(1, vol * 1.4)) * 18) + "px)";
+      }
+      const fadeNotes = 1 - ease(span(u, 0.56, 0.76));
+      const showNotes = Math.min(1, ease(span(u, 0.12, 0.28)) * 3);
+      if (notes) {
+        const pull = ease(span(u, 0.54, 0.76));
+        notes.style.opacity = String(showNotes * fadeNotes);
+        notes.style.transform = "translate(" + (-pull * 22) + "vw, " + (pull * 8) + "vh) scale(" + (1 - pull * 0.4) + ")";
+      }
+      const leave = String(1 - ease(span(u, 0.58, 0.78)));
+      if (line) line.style.opacity = leave;
+      const dimGroup = $("#dims");
+      if (dimGroup) dimGroup.style.opacity = leave;
+      const markIn = ease(span(u, 0.58, 0.8));
+      if (fly && !settling) fly.style.clipPath = "inset(0 0 " + ((1 - markIn) * 100) + "% 0)";
+      if (u >= 0.72 && !settling && fly && mark) {
+        settling = true;
+        const stage = $("#hero-stage").getBoundingClientRect();
+        const box = fly.getBoundingClientRect();
+        from = { left: box.left - stage.left, top: box.top - stage.top, width: box.width };
         root.classList.remove("play-hero");
-        requestAnimationFrame(frame);
-        return;
+        hero.classList.add("is-settling");
+        if (figure) figure.style.clipPath = "inset(0 100% 0 0)";
+        const slot = mark.getBoundingClientRect();
+        to = { left: slot.left - stage.left, top: slot.top - stage.top, width: slot.width };
+        fly.style.transform = "none";
+        fly.style.left = from.left + "px";
+        fly.style.top = from.top + "px";
+        fly.style.width = from.width + "px";
+        fly.style.margin = "0";
       }
-      const dist = (elapsed / drawMs) * total;
-      let acc = 0;
-      let current = paths[0];
-      let local = 0;
-      for (let i = 0; i < paths.length; i++) {
-        if (dist <= acc + lengths[i] || i === paths.length - 1) {
-          current = paths[i];
-          local = lengths[i] ? Math.min(1, (dist - acc) / lengths[i]) : 1;
-          for (let j = 0; j < i; j++) paths[j].style.strokeDashoffset = "0";
-          paths[i].style.strokeDashoffset = String(1 - local);
-          for (let j = i + 1; j < paths.length; j++) paths[j].style.strokeDashoffset = "1";
-          break;
-        }
-        acc += lengths[i];
+      if (settling && from && to && fly) {
+        const p = ease(span(u, 0.72, 0.98));
+        fly.style.left = (from.left + (to.left - from.left) * p) + "px";
+        fly.style.top = (from.top + (to.top - from.top) * p) + "px";
+        fly.style.width = (from.width + (to.width - from.width) * p) + "px";
+        if (figure) figure.style.clipPath = "inset(0 " + ((1 - p) * 100) + "% 0 0)";
       }
-      if (cross && current) {
-        const pt = tip(current, local);
-        if (pt) {
-          cross.hidden = false;
-          cross.style.left = pt.x + "px";
-          cross.style.top = pt.y + "px";
-        }
-      }
-      if (anno) anno.style.opacity = elapsed > drawMs * 0.8 ? "1" : "0";
+      if (u >= 1) { finish(); return; }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
