@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Painel de chamados do TJSP: demandas, categorias, tempos e chamados sem solução.">
-<title>Painel de chamados do TJSP</title>
+<title>Diretoria de Desenvolvimento de Sistemas</title>
 <style>
 :root{
   --bg:#f5f7f5; --surface:#ffffff; --surface-2:#eef2ef; --ink:#1b2420; --ink-2:#4d5a53; --ink-3:#5f6c65;
@@ -163,7 +163,10 @@ details.block summary{cursor:pointer;font-weight:600}
 @media (max-width: 960px){
   .sidebar{display:none}
   .topbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:15;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:12px 16px}
-  .topbar strong{color:var(--brand);font-size:16px}
+  .topbar strong{color:var(--brand);font-size:15px;line-height:1.25}
+  .topbar strong small{display:block;font-size:12px;font-weight:500;color:var(--ink-2)}
+  .topbar{gap:12px}
+  .topbar>span{white-space:nowrap}
   .topbar span{font-size:13px;color:var(--ink-2)}
   .main{margin-left:0;padding:18px 16px 96px}
   .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -205,11 +208,11 @@ details.block summary{cursor:pointer;font-weight:600}
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <aside class="sidebar">
-  <div class="brand"><strong>Painel de chamados do TJSP</strong><span>Demandas registradas em 2026</span></div>
+  <div class="brand"><strong>Diretoria de Desenvolvimento de Sistemas</strong><span>Painel de chamados do TJSP, 2026</span></div>
   <nav class="nav" id="nav-side" aria-label="Seções"></nav>
   <div class="side-foot">Dados de duas planilhas de chamados.<br>Idades com referência em 23/12/2026.<br>Página de consulta pessoal; não é um site oficial.</div>
 </aside>
-<header class="topbar"><strong>Painel de chamados do TJSP</strong><span id="topbar-sec"></span></header>
+<header class="topbar"><strong>Diretoria de Desenvolvimento de Sistemas<small>Painel de chamados do TJSP</small></strong><span id="topbar-sec"></span></header>
 <main class="main" id="principal">
   <section class="filters" id="filtros" aria-label="Filtros">
     <div class="filter-row">
@@ -890,11 +893,11 @@ function render() {
   $("#filtros").hidden = rt.tipo === "secao" && rt.id === "sobre";
   atualizarFiltros(lista);
   redesenharGraficos = null;
-  if (rt.tipo === "demanda") { marcarNav("demandas"); renderDemanda(el, rt.n); document.title = (PORNUM[rt.n] ? "Solicitação " + rt.n : "Demanda não encontrada") + " · Painel de chamados do TJSP"; }
+  if (rt.tipo === "demanda") { marcarNav("demandas"); renderDemanda(el, rt.n); document.title = (PORNUM[rt.n] ? "Solicitação " + rt.n : "Demanda não encontrada") + " · Diretoria de Desenvolvimento de Sistemas"; }
   else {
     marcarNav(rt.id);
     var s = SECOES.filter(function (x) { return x.id === rt.id; })[0];
-    document.title = s.nome + " · Painel de chamados do TJSP";
+    document.title = s.nome + " · Diretoria de Desenvolvimento de Sistemas";
     if (rt.id === "visao") { renderVisao(el, lista); redesenharGraficos = function () { desenharVisao(filtrados()); }; }
     else if (rt.id === "demandas") renderDemandas(el);
     else if (rt.id === "categorias") { renderCategorias(el, lista); redesenharGraficos = function () { renderCategorias(el, filtrados()); }; }
